@@ -1,42 +1,40 @@
 :root {
-  --bg: #a50f0c;
-  --bg-pattern: #850b09;
-  --frame-blue: #1040b8;
-  --frame-gold: #ffd200;
-  --frame-cyan: #00d2ff;
-  --card-bg: #fffdf5;
-  --card-fg: #151515;
-  --mut: #555555;
-  --gold: #ffd200;
-  --orange: #ff5500;
-  --red: #e30613;
-  --pink: #ff1493;
-  --cyan: #00e5ff;
-  --green: #00a86b;
-  --shadow-pop: 4px 4px 0 #000;
-  --shadow-deep: 6px 8px 0 #000;
-  --font-display: "Yatra One", "Shrikhand", impact, sans-serif;
-  --font-retro: "Shrikhand", cursive, sans-serif;
+  /* Mature Minecraft × 16-Bit RPG Palette (Midnight Overworld Default) */
+  --sky-top: #0B132B;
+  --sky-bottom: #1C2E5A;
+  --grass: #55A630;
+  --forest: #267326;
+  --dirt: #8B5A2B;
+  --soil: #51351F;
+  --cream: #FFF0C2;
+  --gold: #FFD500;
+  --charcoal: #141720;
+  --panel-bg: #181C26;
+  --panel-elevated: #222736;
+  --panel-fg: #FFF0C2;
+  --muted: #B8B2A6;
+  --heading-accent: #FFD500;
+  --red: #C81919;
+  --sky-accent: #48BDF2;
+
+  --border: 3px solid #000;
+  --shadow-sm: 3px 3px 0 #000;
+  --shadow-md: 5px 5px 0 #000;
+  --shadow-lg: 8px 8px 0 #000;
+
+  --font-pixel: "Press Start 2P", monospace;
+  --font-display: "Yatra One", impact, sans-serif;
   --font-body: "Outfit", system-ui, -apple-system, sans-serif;
 }
 
-:root[data-theme="dark"] {
-  --bg: #140508;
-  --bg-pattern: #0a0104;
-  --frame-blue: #0c2060;
-  --frame-gold: #ffcc00;
-  --frame-cyan: #00f0ff;
-  --card-bg: #1e1319;
-  --card-fg: #fffbf0;
-  --mut: #a0989f;
-  --gold: #ffd700;
-  --orange: #ff6600;
-  --red: #ff2233;
-  --pink: #ff2a9d;
-  --cyan: #00f2ff;
-  --green: #00e676;
-  --shadow-pop: 4px 4px 0 #000;
-  --shadow-deep: 6px 8px 0 #000;
+:root[data-theme="light"] {
+  --sky-top: #3B82C4;
+  --sky-bottom: #8FD9FB;
+  --panel-bg: #FAF1D6;
+  --panel-elevated: #FFF8E7;
+  --panel-fg: #141720;
+  --muted: #3F2E1E;
+  --heading-accent: #9A3412;
 }
 
 * {
@@ -50,1510 +48,953 @@ html, body {
   width: 100%;
   overflow: hidden;
   font-family: var(--font-body);
-  background-color: var(--bg);
-  color: var(--card-fg);
+  background-color: var(--sky-top);
+  color: var(--panel-fg);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Background Pop Halftone & Truck Texture */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: 
-    radial-gradient(circle at 50% 50%, rgba(255, 210, 0, 0.08) 2px, transparent 2px),
-    radial-gradient(circle at 0 0, rgba(255, 20, 147, 0.06) 2px, transparent 2px);
-  background-size: 28px 28px, 42px 42px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Outer Truck Art Viewport Frame */
+/* ==================== PERSISTENT WORLD FRAME ==================== */
 .truck-viewport-frame {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 40;
-  border: 12px solid var(--frame-blue);
-  box-shadow: 
-    inset 0 0 0 3px var(--frame-gold),
-    inset 0 0 0 6px #000,
-    inset 0 0 0 8px var(--frame-cyan);
+  border: 6px solid #000;
+  box-shadow: inset 0 0 0 2px var(--soil);
 }
 
-@media (min-width: 1600px) {
-  .truck-viewport-frame {
-    border-width: 14px;
-    box-shadow: 
-      inset 0 0 0 4px var(--frame-gold),
-      inset 0 0 0 7px #000,
-      inset 0 0 0 10px var(--frame-cyan);
-  }
-}
-
-@media (max-width: 768px) {
-  .truck-viewport-frame {
-    border-width: 6px;
-    box-shadow: 
-      inset 0 0 0 2px var(--frame-gold),
-      inset 0 0 0 4px #000,
-      inset 0 0 0 5px var(--frame-cyan);
-  }
-}
-
-@media (max-width: 480px) {
-  .truck-viewport-frame {
-    border-width: 4px;
-    box-shadow: 
-      inset 0 0 0 1.5px var(--frame-gold),
-      inset 0 0 0 3px #000;
-  }
-}
-
-/* Corner Rosettes on the Viewport Frame */
-.truck-viewport-frame::before,
-.truck-viewport-frame::after {
-  content: "★";
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  background: var(--frame-gold);
-  color: #000;
-  border: 2px solid #000;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 900;
-  box-shadow: 0 0 6px rgba(0,0,0,0.5);
-}
-.truck-viewport-frame::before { top: 4px; left: 4px; }
-.truck-viewport-frame::after { bottom: 4px; right: 4px; }
-
-@media (max-width: 540px) {
-  .truck-viewport-frame::before,
-  .truck-viewport-frame::after {
-    display: none;
-  }
-}
-
-/* Links & Buttons defaults */
-a, button {
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  touch-action: manipulation;
-}
-
-/* ==================== HEADER ==================== */
-header.truck-header {
+/* ==================== COMPACT GAME HUD HEADER ==================== */
+.mc-hud-header {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  height: 52px;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  height: 54px;
   z-index: 50;
+  background: var(--charcoal);
+  border-bottom: 3px solid #000;
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  background: linear-gradient(180deg, #1040b8 0%, #0a2d85 100%);
-  border-bottom: 4px solid var(--frame-gold);
-  border-top: 2px solid var(--frame-cyan);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+  padding: 0 14px;
 }
 
-.truck-header-inner {
+.mc-hud-inner {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1360px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-@media (min-width: 1600px) {
-  header.truck-header {
-    height: 58px;
-    top: 14px;
-    left: 14px;
-    right: 14px;
-    padding: 0 24px;
-  }
-}
-
-@media (max-width: 768px) {
-  header.truck-header {
-    top: 6px;
-    left: 6px;
-    right: 6px;
-    padding: 0 10px;
-    height: 50px;
-  }
-}
-
-@media (max-width: 679px) {
-  header.truck-header {
-    top: 5px;
-    left: 5px;
-    right: 5px;
-    height: 48px;
-    padding: 0 8px;
-  }
-}
-
-.truck-logo-btn {
+.mc-logo-btn {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px;
-  background: var(--gold);
-  border: 2px solid #000;
-  border-radius: 24px;
-  box-shadow: 2px 3px 0 #000;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  flex-shrink: 0;
-}
-.truck-logo-btn:hover {
-  transform: scale(1.06) rotate(-2deg);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--cream);
+  text-align: left;
+  padding: 4px 6px;
 }
 
-.truck-brand-text {
-  display: flex;
-  flex-direction: column;
+.mc-logo-btn:hover .mc-brand-name {
+  color: var(--gold);
 }
-.truck-brand-name {
-  font-family: var(--font-display);
-  font-size: 15px;
-  color: #fff;
-  line-height: 1.1;
-  text-shadow: 1px 1px 0 #000;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-.truck-brand-role {
+
+.mc-brand-name {
+  display: block;
+  font-family: var(--font-pixel);
   font-size: 10px;
-  color: var(--frame-gold);
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  color: var(--cream);
+  line-height: 1.3;
+  transition: color 0.15s ease;
+}
+
+.mc-brand-role {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* 6-Slot Game Menu Navigation */
+.mc-hotbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #0B0D13;
+  padding: 4px;
+  border: 2px solid #000;
+}
+
+.mc-hotbar-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #232834;
+  border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.08);
+  color: #D1D5DB;
+  font-family: var(--font-pixel);
+  font-size: 8px;
   text-transform: uppercase;
-  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease, color 0.12s ease;
 }
 
-@media (max-width: 679px) {
-  .truck-logo-btn {
-    padding: 3px 9px;
-    gap: 6px;
-  }
-  .truck-brand-name {
-    font-size: 13px;
-  }
-  .truck-brand-role {
-    display: none;
-  }
+.mc-hotbar-slot:hover {
+  background: #2E3546;
+  color: var(--cream);
+  transform: translateY(-1px);
 }
 
-@media (max-width: 380px) {
-  .truck-logo-btn {
-    padding: 3px 7px;
-    gap: 5px;
-  }
-  .truck-brand-name {
-    font-size: 11.5px;
-  }
+.mc-hotbar-slot.on {
+  background: var(--forest);
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: inset 1px 1px 0 var(--grass);
 }
 
-/* Nav Pills (Desktop & Tablet) */
-nav.truck-nav {
+.mc-hud-actions {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 3px 6px;
-  border-radius: 30px;
-  border: 1.5px solid rgba(255, 210, 0, 0.4);
 }
 
-nav.truck-nav button {
-  position: relative;
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 6px 14px;
-  border-radius: 20px;
-  color: #fff;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-nav.truck-nav button:hover {
-  color: var(--gold);
-  transform: translateY(-2px);
-}
-
-nav.truck-nav button.on {
-  background: linear-gradient(180deg, #ffd200 0%, #ff6600 100%);
-  color: #000;
-  border: 1.5px solid #000;
-  box-shadow: 2px 2px 0 #000;
-  font-weight: 900;
-}
-
-@media (max-width: 860px) {
-  nav.truck-nav button {
-    padding: 5px 9px;
-    font-size: 10px;
-    gap: 4px;
-  }
-}
-
-@media (max-width: 679px) {
-  .truck-nav-desktop {
-    display: none !important;
-  }
-}
-
-/* Social & Theme Controls */
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.soc-pill {
-  background: #000;
-  color: #fff;
-  font-weight: 800;
-  font-size: 11px;
-  padding: 5px 9px;
-  border-radius: 6px;
-  border: 1.5px solid var(--frame-gold);
-  box-shadow: 2px 2px 0 #000;
-  transition: all 0.25s ease;
+.mc-hud-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-}
-.soc-pill:hover {
-  background: var(--pink);
-  color: #fff;
-  transform: translateY(-2px);
-  border-color: #fff;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #232834;
+  color: var(--cream);
+  border: 2px solid #000;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.12s ease;
 }
 
-.theme-toggle-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+.mc-hud-pill:hover {
   background: var(--gold);
   color: #000;
-  border: 2px solid #000;
-  border-radius: 20px;
-  box-shadow: 2px 2px 0 #000;
-  font-weight: 800;
-  font-size: 10px;
-  text-transform: uppercase;
-  transition: transform 0.25s ease;
-}
-.theme-toggle-btn:hover {
-  transform: scale(1.05);
 }
 
-@media (max-width: 679px) {
-  .header-actions {
-    gap: 5px;
-  }
-  .soc-pill {
-    padding: 3px 6px;
-    font-size: 10px;
-  }
-  .theme-toggle-btn {
-    padding: 3px 7px;
-  }
-  .theme-toggle-text {
-    display: none;
-  }
+.mc-hud-pill.active-sfx {
+  background: var(--forest);
+  color: var(--gold);
+  border-color: var(--gold);
 }
 
-@media (max-width: 360px) {
-  .header-actions {
-    gap: 3px;
-  }
-  .soc-pill {
-    padding: 2.5px 5px;
-    font-size: 9px;
-  }
-}
-
-/* ==================== MOBILE BOTTOM NAVIGATION DOCK ==================== */
-.truck-mobile-dock {
+.mc-mobile-dock {
   display: none;
 }
 
-@media (max-width: 679px) {
-  .truck-mobile-dock {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    position: fixed;
-    bottom: 5px;
-    left: 5px;
-    right: 5px;
-    height: 56px;
-    z-index: 55;
-    background: linear-gradient(180deg, #1040b8 0%, #082163 100%);
-    border-top: 3.5px solid var(--frame-gold);
-    border-bottom: 2px solid var(--frame-cyan);
-    border-radius: 16px;
-    box-shadow: 0 -4px 18px rgba(0,0,0,0.6);
-    padding: 3px 4px;
-    gap: 4px;
+@media (max-width: 1080px) {
+  .mc-brand-role {
+    display: none;
   }
+  .mc-hotbar-slot {
+    padding: 6px 7px;
+    font-size: 7.5px;
+  }
+}
 
-  .mobile-dock-btn {
-    flex: 1;
-    height: 100%;
+@media (max-width: 820px) {
+  .mc-hotbar-nav {
+    display: none;
+  }
+  .mc-soc-group {
+    display: none !important;
+  }
+  .mc-mobile-dock {
+    position: fixed;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    height: 54px;
+    z-index: 55;
+    background: var(--charcoal);
+    border-top: 3px solid #000;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    padding: 4px;
+  }
+  .mc-dock-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
-    border-radius: 10px;
-    color: #fff;
-    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    font-family: var(--font-body);
-    padding: 2px 2px;
+    gap: 3px;
+    background: #232834;
+    border: 2px solid #000;
+    color: #D1D5DB;
+    font-family: var(--font-pixel);
+    font-size: 6.5px;
+    cursor: pointer;
   }
-
-  .mobile-dock-btn .dock-icon {
-    font-size: 14px;
-    line-height: 1;
-  }
-
-  .mobile-dock-btn .dock-labels {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.05;
-  }
-
-  .mobile-dock-btn .dock-hindi {
-    font-family: var(--font-display);
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .mobile-dock-btn .dock-en {
-    font-size: 7.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    opacity: 0.9;
-  }
-
-  .mobile-dock-btn.on {
-    background: linear-gradient(180deg, #ffd200 0%, #ff6600 100%);
-    color: #000;
-    border: 1.5px solid #000;
-    box-shadow: 2px 2px 0 #000;
-    font-weight: 900;
-    transform: translateY(-2px);
-  }
-
-  .mobile-dock-btn.on .dock-hindi {
-    color: #000;
-  }
-
-  .mobile-dock-btn.on .dock-en {
-    color: #000;
-    font-weight: 900;
+  .mc-dock-btn.on {
+    background: var(--forest);
+    color: var(--gold);
+    border-color: var(--gold);
   }
 }
 
 /* ==================== MAIN STAGE & SECTIONS ==================== */
 main {
   position: fixed;
-  top: 68px;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
+  top: 60px;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
   z-index: 10;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
 }
 
-@media (min-width: 1600px) {
+@media (max-width: 820px) {
   main {
-    top: 76px;
-    bottom: 14px;
-    left: 14px;
-    right: 14px;
-  }
-}
-
-@media (max-width: 768px) {
-  main {
-    top: 62px;
-    bottom: 8px;
-    left: 8px;
-    right: 8px;
-  }
-}
-
-@media (max-width: 679px) {
-  main {
-    top: 55px;
-    bottom: 67px;
-    left: 5px;
-    right: 5px;
+    bottom: 60px;
   }
 }
 
 section {
   position: absolute;
   inset: 0;
-  padding: 18px 3vw 24px;
+  padding: 24px 3vw 40px;
   overflow-y: auto;
   overflow-x: hidden;
   visibility: hidden;
   opacity: 0;
-  transform: scale(0.97) translateY(14px);
-  transition: opacity 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.45s;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-}
-
-@media (min-width: 1600px) {
-  section {
-    padding: 26px 4vw 36px;
-  }
-}
-
-@media (max-width: 679px) {
-  section {
-    padding: 10px 4px 18px;
-  }
 }
 
 section.on {
   visibility: visible;
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: translateY(0);
   z-index: 20;
 }
 
-/* Custom Maximalist Scrollbar */
 section::-webkit-scrollbar {
   width: 8px;
 }
 section::-webkit-scrollbar-track {
-  background: rgba(0,0,0,0.3);
-  border-left: 2px solid var(--gold);
+  background: var(--charcoal);
 }
 section::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--gold) 0%, var(--orange) 50%, var(--red) 100%);
-  border: 1.5px solid #000;
-  border-radius: 6px;
+  background: var(--dirt);
+  border: 2px solid #000;
 }
 
-/* ==================== SPLIT-TONE SIGNPOST TYPOGRAPHY ==================== */
-.truck-split-hero {
-  font-family: var(--font-display);
-  font-size: clamp(34px, 9vw, 140px);
-  line-height: 0.86;
-  text-transform: uppercase;
-  text-align: center;
+/* ==================== HERO: SPAWN WORLD ==================== */
+#home {
+  padding: 0;
+}
+
+.mc-spawn-world {
   position: relative;
-  letter-spacing: -0.02em;
-  margin: 6px 0;
-  user-select: none;
-}
-
-@media (min-width: 1600px) {
-  .truck-split-hero {
-    font-size: clamp(90px, 8vw, 160px);
-  }
-}
-
-.truck-split-hero .line-1,
-.truck-split-hero .line-2 {
-  display: block;
-  background: linear-gradient(180deg, #fff700 0%, #ffe000 48%, #ff4d00 50%, #d80000 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: clamp(1.5px, 0.25vw, 4px) #000;
-  filter: 
-    drop-shadow(2px 2px 0 #000) 
-    drop-shadow(4px 4px 0 #000) 
-    drop-shadow(6px 6px 0 #8b0000)
-    drop-shadow(10px 10px 12px rgba(0,0,0,0.7));
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.truck-split-hero:hover .line-1 {
-  transform: translateY(-3px) scale(1.015);
-}
-.truck-split-hero:hover .line-2 {
-  transform: translateY(3px) scale(1.015);
-}
-
-/* Devanagari Signboard Subtitle */
-.truck-devanagari {
-  font-family: var(--font-display);
-  font-size: clamp(20px, 3.6vw, 48px);
-  text-align: center;
-  color: #ffd200;
-  text-shadow: 
-    2px 2px 0 #000, 
-    4px 4px 0 #b30000, 
-    6px 6px 0 #000;
-  letter-spacing: 0.04em;
-  margin-top: 2px;
-}
-
-.truck-role-banner {
-  text-align: center;
-  margin-top: 4px;
-  font-family: var(--font-display);
-  font-size: clamp(11.5px, 1.6vw, 19px);
-  color: #fff;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow: 2px 2px 0 #000;
-}
-
-/* Slogans Cluster */
-.truck-slogans-cluster {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-
-@media (max-width: 600px) {
-  .truck-slogans-cluster {
-    gap: 6px;
-    margin-top: 10px;
-  }
-  .truck-slogan-badge {
-    padding: 4px 10px !important;
-  }
-  .truck-slogan-badge span:first-child {
-    font-size: 11.5px !important;
-  }
-  .truck-slogan-badge span:last-child {
-    font-size: 9px !important;
-  }
-}
-
-/* Section Common Header */
-.truck-section-header {
-  text-align: center;
-  margin-bottom: 22px;
-}
-
-.truck-title-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: center;
-}
-
-@media (max-width: 600px) {
-  .truck-section-header {
-    margin-bottom: 14px;
-  }
-  .truck-title-wrap {
-    gap: 8px;
-  }
-  .section-title-lotus {
-    width: 26px !important;
-    height: 26px !important;
-  }
-}
-
-/* ==================== HERO STAGE & CENTRAL ARCH ==================== */
-.hero-stage-container {
   min-height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 8px 0 20px;
-}
-
-/* Central Ornate Truck Archway */
-.truck-central-arch {
-  position: relative;
-  width: min(92vw, 960px);
-  border: 5px solid var(--frame-gold);
-  background: radial-gradient(circle at 50% 30%, #b8140f 0%, #850b09 70%, #4a0405 100%);
-  border-radius: 36px 36px 16px 16px;
-  box-shadow: 
-    0 0 0 3px #000,
-    0 0 0 8px var(--frame-blue),
-    0 0 0 11px #000,
-    0 20px 50px rgba(0,0,0,0.7);
-  padding: 22px 24px 26px;
+  justify-content: space-between;
   overflow: hidden;
 }
 
-@media (min-width: 1400px) {
-  .truck-central-arch {
-    width: min(90vw, 1140px);
-    padding: 28px 32px 30px;
-  }
-}
-
-@media (min-width: 1800px) {
-  .truck-central-arch {
-    width: min(86vw, 1280px);
-    padding: 34px 40px 36px;
-  }
-}
-
-@media (max-width: 680px) {
-  .truck-central-arch {
-    width: 100%;
-    border-width: 4px;
-    border-radius: 20px;
-    box-shadow: 
-      0 0 0 2px #000,
-      0 0 0 5px var(--frame-blue),
-      0 0 0 7px #000,
-      0 10px 24px rgba(0,0,0,0.5);
-    padding: 12px 10px 16px;
-  }
-}
-
-/* Decorative Arch Crown */
-.truck-arch-crown {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.arch-ribbon {
-  background: var(--frame-blue);
-  color: #fff;
-  border: 2px solid var(--frame-gold);
-  border-radius: 20px;
-  padding: 5px 16px;
-  font-family: var(--font-display);
-  font-size: clamp(11px, 1.4vw, 16px);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  box-shadow: 3px 3px 0 #000;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-  .truck-arch-crown {
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .crown-badge svg {
-    width: 44px !important;
-    height: 44px !important;
-  }
-  .crown-badge .starburst-saw {
-    width: 44px !important;
-    height: 44px !important;
-  }
-  .arch-ribbon {
-    padding: 4px 10px;
-    font-size: 11px;
-    gap: 5px;
-  }
-}
-
-@media (max-width: 380px) {
-  .crown-badge {
-    display: none;
-  }
-}
-
-/* Floating Lotus Blooms & Charms on Arch */
-.flank-decor-left,
-.flank-decor-right {
+.mc-world-backdrop {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.mc-celestial-body {
+  position: absolute;
+  top: 28px;
+  right: 8%;
+  width: 52px;
+  height: 52px;
+  background: var(--cream);
+  border: 3px solid #000;
+  box-shadow: 0 0 24px rgba(255, 240, 194, 0.28);
+}
+
+:root[data-theme="light"] .mc-celestial-body {
+  background: var(--gold);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.mc-cloud {
+  position: absolute;
+  height: 20px;
+  background: rgba(255, 240, 194, 0.22);
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  animation: cloudDrift 42s linear infinite;
+}
+
+:root[data-theme="light"] .mc-cloud {
+  background: #FFFFFF;
+  border: 3px solid #000;
+  opacity: 0.92;
+}
+
+.mc-cloud::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  width: 52%;
+  height: 10px;
+  background: inherit;
+  border-top: inherit;
+  border-left: inherit;
+  border-right: inherit;
+}
+
+.mc-cloud-1 { top: 34px; left: 8%; width: 112px; animation-duration: 40s; }
+.mc-cloud-2 { top: 76px; left: 48%; width: 138px; animation-duration: 50s; animation-delay: -12s; }
+.mc-cloud-3 { top: 42px; left: 74%; width: 94px; animation-duration: 36s; animation-delay: -5s; }
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-20px); }
+  50% { transform: translateX(34px); }
+  100% { transform: translateX(-20px); }
+}
+
+.mc-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  opacity: 0.7;
+  animation: pixelFloat 4.5s ease-in-out infinite;
+}
+
+.mc-particle.p1 { top: 22%; left: 14%; }
+.mc-particle.p2 { top: 32%; right: 16%; background: var(--sky-accent); animation-delay: 1.2s; }
+.mc-particle.p3 { top: 18%; left: 52%; background: var(--cream); animation-delay: 2.2s; }
+
+@keyframes pixelFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.mc-terrain-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 54%;
+  transition: transform 0.1s linear;
+}
+
+.mc-avatar-idle {
+  animation: avatarBreathe 2.4s steps(2, end) infinite;
+}
+
+@keyframes avatarBreathe {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.mc-spawn-foreground {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 28px 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  z-index: 10;
-  pointer-events: none;
+  justify-content: space-between;
 }
-.flank-decor-left { left: 14px; }
-.flank-decor-right { right: 14px; }
+
+.mc-spawn-main {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr;
+  gap: 28px;
+  align-items: end;
+  margin-top: auto;
+  padding-bottom: 18px;
+}
 
 @media (max-width: 860px) {
-  .flank-decor-left,
-  .flank-decor-right {
-    display: none;
+  .mc-spawn-main {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 18px;
   }
 }
 
-/* Orbiting Tech Badges (Maximalist Stickers) */
-.truck-sticker-cluster {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 16px;
-  z-index: 10;
-  position: relative;
-}
-
-.truck-tech-sticker {
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 12px;
-  padding: 6px 14px;
-  border-radius: 24px;
-  background: #fff;
-  color: #000;
+.mc-kicker-tag {
+  display: inline-block;
+  background: var(--charcoal);
+  color: var(--gold);
   border: 2px solid #000;
-  box-shadow: 2.5px 2.5px 0 #000;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  cursor: pointer;
-  user-select: none;
-}
-
-.truck-tech-sticker:nth-child(even) { background: var(--gold); }
-.truck-tech-sticker:nth-child(3n) { background: var(--pink); color: #fff; }
-.truck-tech-sticker:nth-child(4n) { background: var(--cyan); color: #000; }
-
-.truck-tech-sticker:hover {
-  transform: translateY(-4px) scale(1.08) rotate(calc(var(--rot, 0) * 1.5deg));
-  box-shadow: 4px 5px 0 #000;
-}
-
-@media (max-width: 600px) {
-  .truck-sticker-cluster {
-    gap: 6px;
-    margin-top: 12px;
-  }
-  .truck-tech-sticker {
-    padding: 4px 10px;
-    font-size: 10.5px;
-    box-shadow: 2px 2px 0 #000;
-  }
-}
-
-/* ==================== EQUAL HEIGHT HERO BOTTOM DECK ==================== */
-.hero-bottom-deck {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: stretch;
-  gap: 16px;
-  margin-top: 20px;
-  width: 100%;
-}
-
-.hero-quote-card,
-.hero-featured-card {
-  height: 100%;
-  min-height: 175px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border-radius: 12px;
-  padding: 16px 18px;
-}
-
-@media (min-width: 1400px) {
-  .hero-quote-card,
-  .hero-featured-card {
-    min-height: 190px;
-    padding: 20px 22px;
-  }
-}
-
-.hero-quote-card {
-  background: rgba(0, 0, 0, 0.65);
-  border: 2.5px solid var(--frame-gold);
-  color: #fff;
-  box-shadow: 4px 4px 0 #000;
-}
-.hero-quote-card q {
-  font-family: var(--font-display);
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--gold);
-  display: block;
-}
-.hero-quote-card small {
-  display: block;
-  margin-top: 10px;
-  font-size: 11px;
-  color: #e0e0e0;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.hero-featured-card {
-  background: #000;
-  color: #fff;
-  border: 2.5px solid var(--frame-gold);
-  box-shadow: 4px 4px 0 var(--pink), 6px 6px 0 #000;
-}
-
-.hero-featured-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.pill-badge {
-  background: var(--red);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 3px 9px;
-  border-radius: 12px;
-  border: 1px solid #fff;
-  letter-spacing: 0.05em;
-}
-
-.hero-chai-break {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 0 4px;
-}
-
-.hero-chai-label {
-  font-size: 10px;
-  font-weight: 900;
-  color: var(--gold);
-  letter-spacing: 0.1em;
-  margin-top: 4px;
-  text-shadow: 1px 1px 0 #000;
-}
-
-@media (max-width: 800px) {
-  .hero-bottom-deck {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    margin-top: 14px;
-  }
-  .hero-quote-card,
-  .hero-featured-card {
-    min-height: auto;
-    padding: 12px 14px;
-  }
-  .hero-chai-break {
-    flex-direction: row;
-    gap: 8px;
-    padding: 6px 0;
-    border-top: 1px dashed rgba(255, 210, 0, 0.4);
-    border-bottom: 1px dashed rgba(255, 210, 0, 0.4);
-  }
-  .hero-chai-break svg {
-    width: 32px !important;
-    height: 32px !important;
-  }
-}
-
-/* ==================== SMOOTH MARQUEE TICKERS ==================== */
-.truck-ticker-wrap {
-  width: 100%;
-  overflow: hidden;
-  background: #ffd200;
-  color: #000;
-  border-top: 3px solid #000;
-  border-bottom: 3px solid #000;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  padding: 6px 0;
-  margin-top: 18px;
-  user-select: none;
-}
-
-.truck-ticker-content {
-  display: flex;
-  width: max-content;
-  animation: smoothMarquee 26s linear infinite;
-}
-
-.truck-ticker-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0 16px;
-}
-
-@keyframes smoothMarquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* ==================== EQUAL HEIGHT PROJECT CARDS ==================== */
-h2.truck-section-title {
-  font-family: var(--font-display);
-  font-size: clamp(32px, 6vw, 76px);
-  line-height: 0.9;
-  text-align: center;
-  text-transform: uppercase;
-  background: linear-gradient(180deg, #ffe000 0%, #ff4d00 50%, #d80000 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: clamp(1.8px, 0.3vw, 3.5px) #000;
-  filter: drop-shadow(3px 3px 0 #000) drop-shadow(6px 6px 0 #8b0000);
-}
-
-.truck-section-subtitle {
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(12px, 1.8vw, 20px);
-  color: var(--gold);
-  text-shadow: 2px 2px 0 #000;
-  margin-top: -4px;
-}
-
-/* Grid for Projects with Aligned Stretch */
-.truck-projects-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 22px;
-  max-width: 1200px;
-  margin: 0 auto;
-  align-items: stretch;
-}
-
-@media (min-width: 1600px) {
-  .truck-projects-grid {
-    max-width: 1440px;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
-  }
-}
-
-@media (max-width: 600px) {
-  .truck-projects-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-}
-
-/* Cinema / Hoarding Billboard Card with Full Height */
-.truck-project-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--card-bg);
-  color: var(--card-fg);
-  border: 4px solid #000;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 6px 8px 0 #000, 0 14px 28px rgba(0,0,0,0.3);
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
-  position: relative;
-}
-
-.truck-project-card:hover {
-  transform: translateY(-8px) scale(1.015);
-  box-shadow: 9px 12px 0 #000, 0 20px 36px rgba(0,0,0,0.4);
-}
-
-.truck-card-header-bar {
-  background: #1040b8;
-  color: #fff;
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 3px solid #000;
-  font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.05em;
-  flex-shrink: 0;
-}
-
-.truck-shot {
-  position: relative;
-  aspect-ratio: 16/10;
-  overflow: hidden;
-  background: #000;
-  border-bottom: 3px solid #000;
-  flex-shrink: 0;
-}
-.truck-shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.truck-card-body {
-  padding: 20px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex-grow: 1;
-}
-
-@media (max-width: 600px) {
-  .truck-card-body {
-    padding: 14px 12px;
-  }
-}
-
-.truck-card-title {
-  font-family: var(--font-display);
-  font-size: 21px;
-  line-height: 1.2;
-  margin-bottom: 8px;
-  color: #111;
-}
-:root[data-theme="dark"] .truck-card-title {
-  color: #ffd200;
-}
-
-.truck-card-desc {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--mut);
+  box-shadow: var(--shadow-sm);
+  padding: 6px 12px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
   margin-bottom: 14px;
 }
 
-.truck-tags-list {
+.mc-hero-name {
+  font-family: var(--font-pixel);
+  font-size: clamp(28px, 4.4vw, 54px);
+  line-height: 1.15;
+  color: var(--cream);
+  text-shadow: 4px 4px 0 #000;
+  letter-spacing: 0.02em;
+}
+
+.mc-hero-name .accent {
+  color: var(--gold);
+}
+
+.mc-hero-role {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--forest);
+  color: var(--cream);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 6px 14px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+}
+
+.mc-hero-intro {
+  margin-top: 16px;
+  max-width: 580px;
+  background: rgba(20, 23, 32, 0.88);
+  color: var(--cream);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+:root[data-theme="light"] .mc-hero-intro {
+  background: rgba(250, 241, 214, 0.94);
+  color: #141720;
+}
+
+@media (max-width: 860px) {
+  .mc-hero-intro {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.mc-hero-ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-top: 18px;
 }
 
-.truck-tag-badge {
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: #fff;
-  border: 1.5px solid #000;
-  box-shadow: 2px 2px 0 #000;
-  text-transform: uppercase;
-}
-:root[data-theme="dark"] .truck-tag-badge {
-  background: #2a1b24;
-  color: #fff;
-  border-color: var(--gold);
+@media (max-width: 860px) {
+  .mc-hero-ctas {
+    justify-content: center;
+  }
 }
 
-.truck-card-actions {
+/* Character standing directly on the world terrain */
+.mc-world-character-spot {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+
+.mc-character-speech {
+  background: var(--charcoal);
+  color: var(--gold);
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  padding: 5px 10px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  margin-bottom: 8px;
+}
+
+/* Bottom Terrain Status Strip */
+.mc-terrain-footer-bar {
+  position: relative;
+  z-index: 2;
+  background: rgba(20, 23, 32, 0.92);
+  border-top: 4px solid #000;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin-top: auto;
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  color: var(--cream);
 }
 
-@media (max-width: 600px) {
-  .truck-card-actions {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .truck-card-actions .truck-btn {
-    flex: 1 1 120px;
-    font-size: 11px;
-    padding: 8px 12px;
-  }
-}
-
-/* 3D Tactile Buttons */
-.truck-btn {
+/* ==================== BUTTONS & LABELS ==================== */
+.mc-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 12px;
-  padding: 9px 18px;
-  border-radius: 30px;
-  background: linear-gradient(180deg, #ffd200 0%, #ff6600 100%);
+  padding: 11px 18px;
+  background: var(--gold);
   color: #000;
-  border: 2px solid #000;
-  box-shadow: 3px 3px 0 #000;
+  border: var(--border);
+  box-shadow: inset 2px 2px 0 #FFF0C2, var(--shadow-sm);
+  font-family: var(--font-pixel);
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
 }
 
-.truck-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 4px 4px 0 #000;
+.mc-btn:hover {
+  background: var(--cream);
+  transform: translate(-1px, -1px);
 }
 
-.truck-btn:active {
-  transform: translateY(1px) scale(0.98);
+.mc-btn:active {
+  transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 #000;
 }
 
-.truck-btn.outline {
-  background: #fff;
-  color: #000;
-}
-:root[data-theme="dark"] .truck-btn.outline {
-  background: #1e1319;
-  color: #fff;
-  border-color: #ffd200;
+.mc-btn.secondary {
+  background: var(--panel-elevated);
+  color: var(--cream);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12), var(--shadow-sm);
 }
 
-/* ==================== EQUAL HEIGHT PROFILE BOXES ==================== */
-.truck-profile-layout {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 24px;
+:root[data-theme="light"] .mc-btn.secondary {
+  background: #141720;
+  color: #FFF0C2;
+}
+
+.mc-btn.secondary:hover {
+  background: var(--forest);
+  color: var(--gold);
+}
+
+.mc-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  background: var(--gold);
+  color: #000;
+  border: 2px solid #000;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+/* ==================== SECTION HEADERS ==================== */
+.mc-section-header {
+  max-width: 1200px;
+  margin: 0 auto 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 3px solid #000;
+  padding-bottom: 14px;
+}
+
+.mc-section-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(18px, 2.5vw, 26px);
+  color: var(--gold);
+  text-shadow: 3px 3px 0 #000;
+}
+
+:root[data-theme="light"] .mc-section-title {
+  color: var(--cream);
+}
+
+.mc-section-sub {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--cream);
+  background: var(--charcoal);
+  padding: 6px 10px;
+  border: 2px solid #000;
+}
+
+/* ==================== BUILDS (PROJECTS) ==================== */
+.mc-builds-wrap {
   max-width: 1200px;
   margin: 0 auto;
-  align-items: stretch;
-}
-
-@media (min-width: 1600px) {
-  .truck-profile-layout {
-    max-width: 1400px;
-    grid-template-columns: 1.08fr 1fr;
-    gap: 32px;
-  }
-}
-
-@media (max-width: 860px) {
-  .truck-profile-layout {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-}
-
-.truck-permit-board,
-.truck-dashboard-board {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--card-bg);
-  border: 4px solid #000;
-  border-radius: 18px;
-  padding: 22px 20px;
-  box-shadow: 6px 8px 0 #000;
-  position: relative;
-}
-
-@media (max-width: 600px) {
-  .truck-permit-board,
-  .truck-dashboard-board {
-    padding: 16px 14px;
-    border-radius: 14px;
-    border-width: 3px;
-    box-shadow: 4px 6px 0 #000;
-  }
-}
-
-.truck-permit-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 2.5px dashed #000;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.truck-permit-tags {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.truck-permit-seal {
-  font-family: var(--font-display);
-  font-size: 16px;
-  color: #d81e05;
-  border: 2px solid #d81e05;
-  border-radius: 8px;
-  padding: 3px 9px;
-  transform: rotate(-2deg);
-  display: inline-block;
-  box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
-}
-
-@media (max-width: 480px) {
-  .truck-permit-seal {
-    font-size: 13px;
-    padding: 2px 7px;
-  }
-}
-
-.truck-bio-lead {
-  font-size: 15.5px;
-  line-height: 1.55;
-  font-weight: 600;
-  margin-bottom: 14px;
-}
-
-.truck-hindi-bio {
-  font-family: var(--font-display);
-  font-size: 14px;
-  line-height: 1.45;
-  color: #b8140f;
-  background: #fff5e0;
-  border-left: 4px solid #ff6600;
-  padding: 8px 12px;
-  border-radius: 0 8px 8px 0;
-  margin-bottom: 16px;
-}
-:root[data-theme="dark"] .truck-hindi-bio {
-  background: #2b1720;
-  color: #ffd200;
-}
-
-/* Stats Badges Grid with Equal Height Stat Boxes */
-.truck-stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 14px 0;
+  gap: 20px;
 }
 
-@media (max-width: 360px) {
-  .truck-stats-grid {
-    grid-template-columns: 1fr;
-  }
+.mc-build-diorama {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border: var(--border);
+  box-shadow: var(--shadow-lg);
 }
 
-/* Equal Height Stat Box */
-.truck-stat-box {
-  height: 100%;
-  min-height: 80px;
+.mc-diorama-bar {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--card-bg);
-  border: 2px solid #000;
-  border-radius: 10px;
-  padding: 8px 12px;
-  box-shadow: 3px 3px 0 #000;
-}
-
-/* Speedometer / Skill Gauges */
-.truck-gauge-row {
-  background: var(--card-bg);
-  border: 2px solid #000;
-  border-radius: 10px;
-  padding: 10px 14px;
-  box-shadow: 3px 3px 0 #000;
-  transition: transform 0.25s ease;
-}
-
-.truck-gauge-row:hover {
-  transform: translateX(4px);
-}
-
-.truck-gauge-info {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-weight: 800;
-  font-size: 12px;
-  margin-bottom: 6px;
-  gap: 8px;
-}
-
-.truck-gauge-badge {
-  font-size: 9.5px;
-  font-weight: 900;
-  background: #000;
-  color: var(--gold);
-  padding: 2px 7px;
-  border-radius: 10px;
-}
-
-.truck-meter-track {
-  height: 10px;
-  background: #e5e5e5;
-  border: 1.5px solid #000;
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-}
-:root[data-theme="dark"] .truck-meter-track {
-  background: #333;
-}
-
-.truck-meter-fill {
-  height: 100%;
-  border-radius: 6px;
-  background: repeating-linear-gradient(
-    -45deg,
-    #ffcc00,
-    #ffcc00 8px,
-    #ff3300 8px,
-    #ff3300 16px
-  );
-  width: 0;
-  transition: width 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-section.on .truck-meter-fill {
-  width: var(--w, 80%);
-}
-
-.truck-dashboard-footer {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 2px dashed #000;
-  gap: 10px;
-  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--forest);
+  color: var(--cream);
+  border-bottom: var(--border);
+  font-family: var(--font-pixel);
+  font-size: 9px;
 }
 
-/* ==================== EQUAL HEIGHT CONTACT BOXES ==================== */
-.truck-contact-box {
-  max-width: 960px;
-  margin: 0 auto;
-  background: var(--card-bg);
-  border: 4px solid #000;
-  border-radius: 20px;
-  padding: 28px 26px;
-  box-shadow: 8px 10px 0 #000;
-  position: relative;
-}
+.mc-diorama-bar.redstone { background: #7F1D1D; }
+.mc-diorama-bar.gold { background: var(--dirt); }
+.mc-diorama-bar.oak { background: var(--soil); }
 
-@media (min-width: 1600px) {
-  .truck-contact-box {
-    max-width: 1140px;
-    padding: 36px 34px;
-  }
-}
-
-@media (max-width: 768px) {
-  .truck-contact-box {
-    padding: 18px 14px;
-    border-radius: 16px;
-    border-width: 3px;
-    box-shadow: 5px 6px 0 #000;
-  }
-}
-
-.truck-hotline-banner {
-  text-align: center;
-  margin-bottom: 22px;
-}
-
-.truck-big-email {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(16px, 3.8vw, 42px);
-  color: #d81e05;
-  text-shadow: 2px 2px 0 #000;
-  border-bottom: 3px solid #ffd200;
-  padding-bottom: 4px;
-  word-break: break-all;
-  transition: all 0.3s ease;
-}
-.truck-big-email:hover {
-  color: #ff6600;
-  transform: scale(1.02);
-}
-
-.truck-contact-grid {
+.mc-diorama-body {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.2fr 1fr;
   gap: 22px;
-  margin-top: 20px;
-  align-items: stretch;
+  padding: 20px;
+  align-items: start;
 }
 
-@media (max-width: 768px) {
-  .truck-contact-grid {
+@media (max-width: 880px) {
+  .mc-diorama-body {
     grid-template-columns: 1fr;
-    gap: 14px;
-    margin-top: 14px;
   }
 }
 
-.truck-contact-card {
+.mc-diorama-media {
+  border: var(--border);
+  background: #0B0D13;
+  overflow: hidden;
+}
+
+.mc-diorama-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.mc-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--charcoal);
+  border-top: var(--border);
+}
+
+.mc-thumb-btn {
+  border: 2px solid #000;
+  width: 72px;
+  height: 44px;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.mc-thumb-btn.on {
+  border-color: var(--gold);
+  opacity: 1;
+}
+
+.mc-thumb-btn img {
+  width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+
+.mc-build-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.mc-build-slot-card {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: rgba(0, 0, 0, 0.03);
-  border: 2.5px solid #000;
-  border-radius: 14px;
-  padding: 20px 18px;
-  box-shadow: 4px 4px 0 #000;
+  gap: 10px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
-@media (max-width: 600px) {
-  .truck-contact-card {
-    padding: 14px 12px;
-  }
-}
-
-.truck-input,
-.truck-textarea {
-  width: 100%;
-  background: #fff;
-  border: 2px solid #000;
-  border-radius: 8px;
-  padding: 12px 14px;
-  font-family: var(--font-body);
-  font-size: 16px; /* 16px avoids iOS mobile auto-zoom */
-  font-weight: 600;
-  color: #000;
-  box-shadow: 2.5px 2.5px 0 #000;
-  transition: all 0.25s ease;
-}
-:root[data-theme="dark"] .truck-input,
-:root[data-theme="dark"] .truck-textarea {
-  background: #231620;
-  color: #fff;
+.mc-build-slot-card:hover {
+  transform: translateY(-2px);
   border-color: var(--gold);
 }
 
-.truck-input:focus,
-.truck-textarea:focus {
-  outline: none;
-  background: #fffae6;
-  border-color: #ff0055;
-  transform: translateY(-2px);
-  box-shadow: 3px 4px 0 #000;
+.mc-build-slot-card.active {
+  background: var(--panel-elevated);
+  border-color: var(--gold);
+  box-shadow: 5px 5px 0 #000;
 }
 
-/* ==================== SMOOTH THEMATIC TRANSITION CURTAIN ==================== */
+.mc-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mc-tag {
+  background: var(--charcoal);
+  color: var(--cream);
+  border: 2px solid #000;
+  padding: 4px 8px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+/* ==================== PLAYER PROFILE (RPG SHEET) ==================== */
+.mc-rpg-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 20px;
+}
+
+@media (max-width: 880px) {
+  .mc-rpg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mc-rpg-panel {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border: var(--border);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mc-rpg-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--panel-elevated);
+  border: 2px solid #000;
+  font-size: 13px;
+}
+
+.mc-rpg-key {
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  color: var(--gold);
+}
+
+:root[data-theme="light"] .mc-rpg-key {
+  color: var(--soil);
+}
+
+/* ==================== INVENTORY (SKILLS) ==================== */
+.mc-inventory-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .mc-inventory-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mc-inv-categories {
+  display: grid;
+  gap: 16px;
+}
+
+.mc-inv-cat-box {
+  background: var(--panel-bg);
+  border: var(--border);
+  box-shadow: var(--shadow-md);
+  padding: 14px;
+}
+
+.mc-inv-cat-title {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+:root[data-theme="light"] .mc-inv-cat-title {
+  color: var(--soil);
+}
+
+.mc-inv-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.mc-inv-slot {
+  background: var(--panel-elevated);
+  border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--panel-fg);
+  text-align: center;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+
+.mc-inv-slot:hover,
+.mc-inv-slot.selected {
+  background: var(--forest);
+  color: var(--gold);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.mc-inv-tooltip {
+  background: #100C1C;
+  color: var(--cream);
+  border: 3px solid var(--sky-accent);
+  box-shadow: var(--shadow-md);
+  padding: 18px;
+  position: sticky;
+  top: 12px;
+}
+
+/* ==================== QUESTS (EXPERIENCE & ACHIEVEMENTS) ==================== */
+.mc-quests-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .mc-quests-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mc-quest-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mc-quest-card {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+/* ==================== PORTAL (CONTACT) ==================== */
+.mc-portal-layout {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 820px) {
+  .mc-portal-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mc-obsidian-arch {
+  background: #161024;
+  border: 8px solid #0B0814;
+  box-shadow: inset 0 0 0 2px #000, var(--shadow-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--cream);
+}
+
+.mc-portal-swirl {
+  background: radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.35) 0%, rgba(16, 38, 92, 0.7) 100%);
+  border: 3px solid #000;
+  padding: 18px;
+  text-align: center;
+}
+
+.mc-dispatch-console {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border: var(--border);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+}
+
+.mc-input,
+.mc-textarea {
+  width: 100%;
+  padding: 11px 12px;
+  background: #0F1219;
+  color: var(--cream);
+  border: 2px solid #000;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+:root[data-theme="light"] .mc-input,
+:root[data-theme="light"] .mc-textarea {
+  background: #FFFFFF;
+  color: #141720;
+}
+
+.mc-input:focus,
+.mc-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* ==================== MINECRAFT CHUNK LOADING TRANSITION ==================== */
 #truckWipe {
   position: fixed;
   inset: 0;
@@ -1564,18 +1005,17 @@ section.on .truck-meter-fill {
   align-items: center;
   justify-content: center;
   transform: translateY(101%);
-  background: linear-gradient(135deg, #1040b8 0%, #0a2d85 100%);
-  border-top: 10px solid var(--frame-gold);
-  border-bottom: 10px solid var(--frame-gold);
-  box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  background: #14110F;
+  border-top: 6px solid var(--grass);
+  border-bottom: 6px solid var(--dirt);
 }
 
 #truckWipe.in {
-  animation: wipeIn 0.55s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  animation: wipeIn 0.5s cubic-bezier(0.77, 0, 0.175, 1) forwards;
 }
 
 #truckWipe.out {
-  animation: wipeOut 0.55s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  animation: wipeOut 0.5s cubic-bezier(0.77, 0, 0.175, 1) forwards;
 }
 
 @keyframes wipeIn {
@@ -1590,113 +1030,474 @@ section.on .truck-meter-fill {
 
 .wipe-slogan-wrap {
   text-align: center;
-  color: #fff;
+  color: var(--cream);
   padding: 20px;
 }
 
 .wipe-hindi {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 6vw, 64px);
-  color: var(--frame-gold);
-  text-shadow: 3px 3px 0 #000, 6px 6px 0 #d81e05;
-  letter-spacing: 0.05em;
-  line-height: 1.1;
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 2.5vw, 22px);
+  color: var(--gold);
 }
 
 .wipe-english {
-  font-family: var(--font-display);
-  font-size: clamp(20px, 4vw, 44px);
-  color: #fff;
-  text-shadow: 3px 3px 0 #000;
-  text-transform: uppercase;
-  margin-top: 8px;
+  font-family: var(--font-pixel);
+  font-size: clamp(10px, 1.8vw, 15px);
+  color: var(--cream);
+  margin-top: 12px;
 }
 
-/* Floating Animations */
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(3deg); }
+.mc-loading-bar {
+  width: 240px;
+  height: 14px;
+  background: #000;
+  border: 2px solid var(--dirt);
+  margin: 16px auto 0;
+  padding: 2px;
 }
 
-@keyframes pulseGlow {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(255,210,0,0.6)); }
-  50% { transform: scale(1.05); filter: drop-shadow(0 0 14px rgba(255,210,0,0.9)); }
+.mc-loading-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--grass);
 }
 
-.floating-lotus {
-  animation: floatSlow 4s ease-in-out infinite;
-}
-.pulsing-badge {
-  animation: pulseGlow 2.5s ease-in-out infinite;
+.contact-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
-.contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
-.contact-error { color: #a50f0c; font-size: 13px; font-weight: 800; }
+.contact-error {
+  color: #EF4444;
+  font-size: 13px;
+  font-weight: 700;
+}
 
-/* Admin dispatch office */
+/* ==================== ADMIN DISPATCH OFFICE ==================== */
 .admin-shell {
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: auto;
-  padding: clamp(26px, 6vw, 72px);
-  background-color: var(--bg);
-  background-image: radial-gradient(circle, rgba(255,210,0,.12) 2px, transparent 2px);
-  background-size: 28px 28px;
-  color: var(--card-fg);
+  padding: clamp(24px, 5vw, 60px);
+  background-color: var(--sky-top);
+  color: var(--panel-fg);
 }
-.admin-back, .admin-back-inline { display: inline-block; font-weight: 800; margin-bottom: 18px; color: var(--gold); text-shadow: 1px 1px #000; }
-.admin-back-inline { margin: 18px 0 0; }
-.admin-board { max-width: 1000px; margin: 0 auto; padding: clamp(20px, 4vw, 42px); background: var(--card-bg); color: var(--card-fg); border: 4px solid #000; border-radius: 20px; box-shadow: 8px 10px 0 #000; }
-.admin-stamp { display: inline-block; margin-bottom: 22px; padding: 6px 10px; color: #fff; background: #1040b8; border: 2px solid #000; font-size: 10px; font-weight: 900; letter-spacing: .1em; transform: rotate(-1deg); }
+.admin-back, .admin-back-inline { display: inline-block; font-weight: 700; margin-bottom: 18px; color: var(--gold); }
+.admin-board { max-width: 1000px; margin: 0 auto; padding: clamp(20px, 4vw, 40px); background: var(--panel-bg); color: var(--panel-fg); border: var(--border); box-shadow: var(--shadow-lg); }
+.admin-stamp { display: inline-block; margin-bottom: 20px; padding: 6px 10px; color: #000; background: var(--gold); border: 2px solid #000; font-family: var(--font-pixel); font-size: 9px; }
 .admin-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.admin-title-row h1, .admin-gate-copy h1 { font: 36px var(--font-display); color: #d81e05; }
-.admin-kicker { color: var(--mut); font-size: 11px; font-weight: 900; letter-spacing: .12em; }
-.admin-count { display: inline-block; margin: 20px 0 14px; padding: 6px 10px; background: var(--gold); color: #000; border: 2px solid #000; font-weight: 900; font-size: 11px; box-shadow: 2px 2px #000; }
+.admin-title-row h1, .admin-gate-copy h1 { font-family: var(--font-pixel); font-size: 20px; color: var(--gold); }
+.admin-kicker { color: var(--muted); font-size: 11px; font-weight: 700; }
+.admin-count { display: inline-block; margin: 18px 0 14px; padding: 6px 10px; background: var(--gold); color: #000; border: 2px solid #000; font-family: var(--font-pixel); font-size: 9px; }
 .admin-messages { display: grid; gap: 14px; }
-.admin-message { padding: 18px; background: rgba(0,0,0,.035); border: 2px solid #000; border-radius: 12px; box-shadow: 3px 3px #000; }
+.admin-message { padding: 16px; background: var(--panel-elevated); border: 2px solid #000; }
 .admin-message-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.admin-message-head h2 { font: 20px var(--font-display); }
-.admin-message-head time, .admin-muted { color: var(--mut); font-size: 12px; }
-.admin-email { display: inline-block; margin-top: 4px; color: #b8140f; text-decoration: underline; font-weight: 800; }
-.admin-message-body { margin-top: 14px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
-.admin-empty { padding: 42px 16px; text-align: center; border: 2px dashed var(--mut); border-radius: 12px; color: var(--mut); }
-.admin-gate-layout { display: grid; grid-template-columns: minmax(160px, .7fr) 1.3fr; gap: clamp(22px, 5vw, 56px); align-items: center; }
-.admin-road-sign { aspect-ratio: 1; max-width: 245px; margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; color: #111; border: 8px double #d81e05; border-radius: 50%; box-shadow: 5px 7px #000; transform: rotate(-7deg); text-align: center; }
-.admin-road-sign span { font-size: 42px; }
-.admin-road-sign strong { font: 30px/1 var(--font-display); }
-.admin-road-sign small { margin-top: 8px; font-size: 10px; font-weight: 900; letter-spacing: .12em; }
-.admin-gate-copy > p:not(.admin-kicker) { margin-top: 8px; color: var(--mut); line-height: 1.55; }
-.admin-login { display: grid; gap: 12px; margin-top: 22px; }
-.admin-login label { display: grid; gap: 6px; font-size: 12px; font-weight: 800; }
-.admin-login .truck-btn { margin-top: 4px; }
-@media (max-width: 620px) {
-  .admin-gate-layout { grid-template-columns: 1fr; }
-  .admin-road-sign { max-width: 150px; }
-  .admin-road-sign span { font-size: 28px; }
-  .admin-road-sign strong { font-size: 22px; }
-  .admin-message-head { align-items: flex-start; flex-direction: column; gap: 4px; }
-  .admin-title-row h1, .admin-gate-copy h1 { font-size: 29px; }
-}
+.admin-email { display: inline-block; margin-top: 4px; color: var(--sky-accent); font-weight: 700; }
+.admin-message-body { margin-top: 12px; white-space: pre-wrap; line-height: 1.55; }
+.admin-empty { padding: 36px 16px; text-align: center; border: 2px dashed var(--muted); color: var(--muted); }
+.admin-gate-layout { display: grid; grid-template-columns: minmax(160px, 0.7fr) 1.3fr; gap: 28px; align-items: center; }
+.admin-road-sign { aspect-ratio: 1; max-width: 220px; margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--panel-elevated); border: 4px solid var(--gold); }
+.admin-login { display: grid; gap: 12px; margin-top: 20px; }
+.admin-login label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+.truck-input { padding: 10px 12px; border: 2px solid #000; background: #0F1219; color: var(--cream); }
+.truck-btn { padding: 10px 14px; background: var(--gold); color: #000; border: 2px solid #000; font-family: var(--font-pixel); font-size: 10px; cursor: pointer; }
 
-/* Responsive adjustments for curtain wipe */
-@media (max-width: 600px) {
-  #truckWipe {
-    border-top-width: 6px;
-    border-bottom-width: 6px;
-  }
-  .wipe-slogan-wrap {
-    padding: 12px;
-  }
-  .wipe-slogan-wrap .floating-lotus {
-    width: 44px !important;
-    height: 44px !important;
-  }
-  .wipe-hindi {
-    font-size: clamp(22px, 6vw, 42px);
-  }
-  .wipe-english {
-    font-size: clamp(15px, 4vw, 28px);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
+
+/* ==================== 3D PLAYABLE GAME WORLD & HUD ==================== */
+.game-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0B132B;
+  user-select: none;
+}
+
+.game-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+}
+
+.game-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+.game-hud-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.hud-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hud-panel {
+  pointer-events: auto;
+  background: rgba(14, 17, 25, 0.88);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 10px 14px;
+  color: var(--cream);
+  display: grid;
+  gap: 6px;
+}
+
+.hud-player-name {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--gold);
+}
+
+.hud-meta-line {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #D1D5DB;
+}
+
+.hud-diamond-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--sky-accent);
+}
+
+.hud-top-right {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: rgba(20, 23, 32, 0.92);
+  color: var(--cream);
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  cursor: pointer;
+}
+
+.hud-btn:hover,
+.hud-btn.active {
+  background: var(--gold);
+  color: #000;
+}
+
+.hud-tutorial-box {
+  pointer-events: auto;
+  position: fixed;
+  top: 64px;
+  right: 14px;
+  background: rgba(14, 17, 25, 0.92);
+  border: 3px solid var(--gold);
+  box-shadow: 5px 5px 0 #000;
+  padding: 12px 14px;
+  color: var(--cream);
+  max-width: 340px;
+  z-index: 25;
+}
+
+.hud-tutorial-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.hud-close-mini {
+  background: var(--red);
+  color: #fff;
+  border: 2px solid #000;
+  padding: 2px 6px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.hud-tutorial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.hud-interact-prompt {
+  pointer-events: auto;
+  align-self: center;
+  margin-top: auto;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: #141720;
+  color: var(--gold);
+  border: 3px solid var(--gold);
+  box-shadow: 4px 4px 0 #000;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  cursor: pointer;
+  animation: pixelFloat 1.6s ease-in-out infinite;
+}
+
+.hud-bottom-bar {
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.hud-hotbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(14, 17, 25, 0.92);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 5px;
+}
+
+.hud-hotbar-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #232834;
+  border: 2px solid #000;
+  color: #E5E7EB;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.hud-hotbar-slot:hover,
+.hud-hotbar-slot.active {
+  background: var(--forest);
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.hud-slot-idx {
+  color: var(--gold);
+}
+
+/* Mobile Joystick & Buttons */
+.hud-mobile-controls {
+  display: none;
+}
+
+@media (max-width: 820px), (pointer: coarse) {
+  .hud-mobile-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    margin-bottom: 10px;
+  }
+  .hud-joystick {
+    pointer-events: auto;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(14, 17, 25, 0.65);
+    border: 3px solid var(--cream);
+    display: grid;
+    place-items: center;
+    touch-action: none;
+  }
+  .hud-joystick-knob {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid #000;
+  }
+  .hud-mobile-actions {
+    pointer-events: auto;
+    display: flex;
+    gap: 10px;
+  }
+  .hud-mob-btn {
+    width: 60px;
+    height: 60px;
+    background: rgba(20, 23, 32, 0.85);
+    color: var(--cream);
+    border: 3px solid #000;
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    cursor: pointer;
+  }
+  .hud-mob-btn.interact {
+    background: var(--gold);
+    color: #000;
+  }
+  .hud-hotbar {
+    display: none;
+  }
+}
+
+/* Title & Pause Overlays */
+.game-overlay-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 19, 43, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.game-title-card {
+  width: 100%;
+  max-width: 560px;
+  background: #141720;
+  border: 4px solid #000;
+  box-shadow: 10px 10px 0 #000;
+  padding: 28px;
+  text-align: center;
+  color: var(--cream);
+  display: grid;
+  gap: 16px;
+}
+
+/* Portfolio Modals */
+.game-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.game-modal-panel {
+  width: 100%;
+  max-width: 960px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border: 4px solid #000;
+  box-shadow: 10px 10px 0 #000;
+}
+
+.game-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: var(--charcoal);
+  border-bottom: 3px solid #000;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.game-modal-title {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.game-modal-body {
+  padding: 20px;
+}
+
+.modal-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .modal-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.modal-box {
+  background: var(--panel-elevated);
+  border: 3px solid #000;
+  padding: 16px;
+}
+
+.hud-minimap {
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  background: #141720;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.hud-toast-banner {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 17, 25, 0.94);
+  color: var(--gold);
+  border: 3px solid var(--gold);
+  box-shadow: 4px 4px 0 #000;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  z-index: 30;
+}
+
+@media (max-width: 820px) {
+  .hud-minimap {
+    display: none;
+  }
+  .hud-tutorial-box {
+    top: 60px;
+    right: 10px;
+    max-width: 280px;
+    padding: 10px;
+  }
+  .hud-tutorial-grid {
+    grid-template-columns: 1fr;
+    font-size: 11px;
+  }
+}

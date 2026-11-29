@@ -1,197 +1,253 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { me, skills, stack, projects } from "@/data/portfolio";
-import ContactSection from "./portfolio/ContactSection";
-import Header from "./portfolio/Header";
-import HomeSection from "./portfolio/HomeSection";
-import ProfileSection from "./portfolio/ProfileSection";
-import ProjectsSection from "./portfolio/ProjectsSection";
-import { LotusFlower, ChevronStrip } from "./portfolio/TruckArtDecorations";
-
-const NAV = ["home", "projects", "profile", "contact"];
-const NAV_HINDI = {
-  home: "होम / MAIN STAGE",
-  projects: "प्रोजेक्ट्स / CREATIONS",
-  profile: "प्रोफाइल / STATS & GAUGES",
-  contact: "संपर्क / BOOKING OFFICE",
-};
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { me, projects, inventoryCategories, quests } from "@/data/portfolio";
+import { SPAWN_POINT } from "@/data/world";
+import { setSfxEnabled, playBlockClick, playChestOpen } from "@/lib/retro-audio";
+import GameCanvas from "./game/GameCanvas";
+import GameHUD from "./game/GameHUD";
+import PortfolioModals from "./game/PortfolioModals";
+import { PixelIcon } from "./portfolio/PixelIcons";
 
 export default function Portfolio() {
-  const [current, setCurrent] = useState("home");
-  const [wipe, setWipe] = useState({ state: "", target: "" });
-  const [dark, setDark] = useState(false);
-  const busy = useRef(false);
-  const currentRef = useRef(current);
-  const navigateRef = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [isNight, setIsNight] = useState(false);
+  const [sfxOn, setSfxOn] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(true);
+
+  const [coords, setCoords] = useState({ x: SPAWN_POINT.x, y: 1, z: SPAWN_POINT.z });
+  const [nearby, setNearby] = useState(null);
+  const [activeModal, setActiveModal] = useState(null);
+  const [collectedIds, setCollectedIds] = useState([]);
+  const [discoveredIds, setDiscoveredIds] = useState([]);
+  const [xp, setXp] = useState(0);
+  const [toastMsg, setToastMsg] = useState("");
+  const [teleportTarget, setTeleportTarget] = useState(null);
+
+  const toastTimerRef = useRef(null);
+  const mobileInputRef = useRef({ moveX: 0, moveY: 0, jump: false, interact: false });
 
   useEffect(() => {
-    const theme = document.documentElement.dataset.theme;
-    setDark(theme ? theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches);
-    const hash = location.hash.slice(1);
-    if (NAV.includes(hash)) setCurrent(hash);
-  }, []);
-
-  const toggleTheme = () => {
-    const theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    setDark(!dark);
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {}
-  };
-
-  const navigate = (section) => {
-    if (busy.current || section === currentRef.current) return;
-    busy.current = true;
-    setWipe({ state: "in", target: section });
-    window.setTimeout(() => {
-      currentRef.current = section;
-      setCurrent(section);
-      history.replaceState(null, "", `#${section}`);
-      setWipe((previous) => ({ ...previous, state: "out" }));
-    }, 560);
-    window.setTimeout(() => {
-      setWipe({ state: "", target: "" });
-      busy.current = false;
-    }, 1150);
-  };
-  currentRef.current = current;
-  navigateRef.current = navigate;
+    document.documentElement.dataset.theme = isNight ? "dark" : "light";
+  }, [isNight]);
 
   useEffect(() => {
-    let locked = false;
-    let unlockTimer;
-    let touchStart = null;
-
-    const move = (direction, event) => {
-      if (locked || busy.current) return;
-      const nextIndex = NAV.indexOf(currentRef.current) + direction;
-      if (nextIndex < 0 || nextIndex >= NAV.length) return;
-
-      event?.preventDefault();
-      locked = true;
-      navigateRef.current(NAV[nextIndex]);
-      unlockTimer = window.setTimeout(() => { locked = false; }, 1200);
-    };
-
-    const onWheel = (event) => {
-      if (event.ctrlKey || Math.abs(event.deltaY) < 30) return;
-      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (locked || busy.current) {
-        event.preventDefault();
-        return;
-      }
-
-      const section = document.querySelector("main section.on");
-      if (!section) return;
-      const atTop = section.scrollTop <= 1;
-      const atBottom = section.scrollTop + section.clientHeight >= section.scrollHeight - 1;
-      if (event.deltaY < 0 && atTop) move(-1, event);
-      if (event.deltaY > 0 && atBottom) move(1, event);
-    };
-
-    const onTouchStart = (event) => {
-      if (!event.touches.length || (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']"))) {
-        touchStart = null;
-        return;
-      }
-      touchStart = event.touches[0].clientY;
-    };
-
-    const onTouchEnd = (event) => {
-      if (touchStart === null || !event.changedTouches.length) return;
-      const distance = event.changedTouches[0].clientY - touchStart;
-      touchStart = null;
-      if (Math.abs(distance) < 95) return;
-
-      const section = document.querySelector("main section.on");
-      if (!section) return;
-      const isScrollable = section.scrollHeight > section.clientHeight + 8;
-      const atTop = section.scrollTop <= 3;
-      const atBottom = section.scrollTop + section.clientHeight >= section.scrollHeight - 3;
-
-      if (isScrollable) {
-        if (distance > 0 && atTop) move(-1);
-        if (distance < 0 && atBottom) move(1);
-      } else {
-        if (Math.abs(distance) >= 120) {
-          if (distance > 0) move(-1);
-          if (distance < 0) move(1);
-        }
-      }
-    };
-
-    const onKeyDown = (event) => {
-      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-        move(1, event);
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-        move(-1, event);
-      } else if (["1", "2", "3", "4"].includes(event.key)) {
-        const idx = parseInt(event.key, 10) - 1;
-        if (NAV[idx]) navigateRef.current(NAV[idx]);
-      }
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true, capture: true });
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("touchstart", onTouchStart, true);
-      window.removeEventListener("touchend", onTouchEnd, true);
-      window.removeEventListener("keydown", onKeyDown);
-      window.clearTimeout(unlockTimer);
-    };
+    const timer = window.setTimeout(() => setLoading(false), 750);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(""), 3200);
+  }, []);
+
+  const toggleSfx = () => {
+    const next = !sfxOn;
+    setSfxOn(next);
+    setSfxEnabled(next);
+    if (next) playBlockClick();
+  };
+
+  const handleStartGame = () => {
+    playChestOpen();
+    setStarted(true);
+    setPaused(false);
+    showToast("WELCOME TO VIKAS'S 3D ADVENTURE WORLD!");
+  };
+
+  const handleInteract = useCallback((loc) => {
+    if (!loc) return;
+    setActiveModal(loc);
+    setPaused(true);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setActiveModal(null);
+    setPaused(false);
+  }, []);
+
+  const handleCollectibleFound = useCallback(
+    (item) => {
+      setCollectedIds((prev) => {
+        if (prev.includes(item.id)) return prev;
+        setXp((x) => x + (item.xp || 50));
+        showToast(`COLLECTED ${item.label.toUpperCase()} (+${item.xp || 50} XP)`);
+        return [...prev, item.id];
+      });
+    },
+    [showToast]
+  );
+
+  const handleLocationDiscovered = useCallback(
+    (loc) => {
+      setDiscoveredIds((prev) => {
+        if (prev.includes(loc.id)) return prev;
+        setXp((x) => x + 75);
+        showToast(`DISCOVERED: ${loc.shortName.toUpperCase()} (+75 XP)`);
+        return [...prev, loc.id];
+      });
+    },
+    [showToast]
+  );
+
+  const handleTeleport = useCallback((loc) => {
+    setTeleportTarget({
+      x: loc.x,
+      y: 1.5,
+      z: loc.z + (loc.z < 0 ? 3.4 : -3.4),
+      yaw: loc.z < 0 ? Math.PI : 0,
+    });
+  }, []);
+
+  const handleReturnToSpawn = () => {
+    playBlockClick();
+    setTeleportTarget({ ...SPAWN_POINT, yaw: Math.PI });
+    setPaused(false);
+  };
 
   return (
-    <>
-      {/* Decorative Outer Truck Frame (Matches Sabrina Carpenter Poster Border) */}
-      <div className="truck-viewport-frame" aria-hidden="true" />
-
-      <Header
-        current={current}
-        sections={NAV}
-        onNavigate={navigate}
-        dark={dark}
-        onToggleTheme={toggleTheme}
-        me={me}
+    <div className="game-root">
+      {/* Live 3D Adventure World */}
+      <GameCanvas
+        started={started}
+        paused={paused || Boolean(activeModal)}
+        isNight={isNight}
+        teleportTarget={teleportTarget}
+        onTeleportComplete={() => setTeleportTarget(null)}
+        mobileInputRef={mobileInputRef}
+        onPlayerUpdate={setCoords}
+        onNearbyLocationChange={setNearby}
+        onInteract={handleInteract}
+        onCollectibleFound={handleCollectibleFound}
+        onLocationDiscovered={handleLocationDiscovered}
+        onPauseToggle={() => {
+          if (activeModal) {
+            handleCloseModal();
+          } else if (started) {
+            setPaused((p) => !p);
+          }
+        }}
       />
 
-      <main>
-        <HomeSection active={current === "home"} me={me} stack={stack} projects={projects} />
-        <ProjectsSection active={current === "projects"} projects={projects} github={me.github} />
-        <ProfileSection active={current === "profile"} me={me} skills={skills} stack={stack} />
-        <ContactSection active={current === "contact"} email={me.email} />
-      </main>
+      {/* Active Gameplay HUD */}
+      {started && !activeModal && (
+        <GameHUD
+          me={me}
+          coords={coords}
+          nearby={nearby}
+          xp={xp}
+          collectedCount={collectedIds.length}
+          discoveredCount={discoveredIds.length}
+          toastMsg={toastMsg}
+          sfxOn={sfxOn}
+          isNight={isNight}
+          showTutorial={showTutorial}
+          onToggleSfx={toggleSfx}
+          onToggleTheme={() => setIsNight((n) => !n)}
+          onToggleTutorial={() => setShowTutorial((t) => !t)}
+          onPause={() => setPaused(true)}
+          onInteract={handleInteract}
+          onTeleport={handleTeleport}
+          mobileInputRef={mobileInputRef}
+        />
+      )}
 
-      {/* Cinematic Maximalist Smooth Transition Curtain */}
-      <div id="truckWipe" className={wipe.state} aria-hidden="true">
-        <ChevronStrip direction="horizontal" height={20} />
-        <div className="wipe-slogan-wrap">
-          <LotusFlower size={64} className="floating-lotus" />
-          <div className="wipe-hindi">✦ हॉर्न ओके प्लीज ✦</div>
-          <div className="wipe-english">
-            {NAV_HINDI[wipe.target] || wipe.target}
-          </div>
-          <div
-            style={{
-              fontSize: "12px",
-              letterSpacing: "0.2em",
-              color: "var(--frame-cyan)",
-              marginTop: "8px",
-              fontWeight: 800,
-            }}
-          >
-            ★ ALL INDIA PERMIT • SPEED 100% ★
+      {/* Retro Loading & Title Screen */}
+      {!started && (
+        <div className="game-overlay-screen">
+          <div className="game-title-card">
+            <div style={{ display: "flex", justifyContent: "center", gap: "10px", alignItems: "center" }}>
+              <PixelIcon name="grass" size={28} />
+              <span className="mc-pill">3D ADVENTURE PORTFOLIO</span>
+            </div>
+
+            <h1 style={{ fontFamily: "var(--font-pixel)", fontSize: "clamp(18px, 3vw, 26px)", color: "var(--gold)", lineHeight: 1.4 }}>
+              {me.name}
+            </h1>
+
+            <p style={{ fontSize: "14px", color: "#D1D5DB", lineHeight: 1.6 }}>
+              {me.role} • Explore a living 3D world with hills, rivers, bridges, parkour platforms,
+              secret caves, and interactive project headquarters for <strong>getNotify</strong>,{" "}
+              <strong>AyuRaksha</strong>, <strong>NAC</strong>, and <strong>Campux</strong>.
+            </p>
+
+            {loading ? (
+              <div>
+                <div style={{ fontFamily: "var(--font-pixel)", fontSize: "9px", color: "var(--sky-accent)" }}>
+                  GENERATING TERRAIN &amp; STRUCTURES...
+                </div>
+                <div className="mc-loading-bar">
+                  <div className="mc-loading-fill" />
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="mc-btn"
+                style={{ width: "100%", padding: "14px", fontSize: "12px" }}
+                onClick={handleStartGame}
+              >
+                <PixelIcon name="sword" size={16} />
+                <span>START GAME</span>
+              </button>
+            )}
+
+            <div style={{ fontFamily: "var(--font-pixel)", fontSize: "8px", color: "#9CA3AF", lineHeight: 1.6 }}>
+              WASD: MOVE • SHIFT: SPRINT • SPACE: JUMP • DRAG: CAMERA • SCROLL: ZOOM • E: INTERACT
+            </div>
           </div>
         </div>
-        <ChevronStrip direction="horizontal" height={20} />
-      </div>
-    </>
+      )}
+
+      {/* Pause Menu */}
+      {started && paused && !activeModal && (
+        <div className="game-overlay-screen">
+          <div className="game-title-card" style={{ maxWidth: "400px" }}>
+            <h2 style={{ fontFamily: "var(--font-pixel)", fontSize: "16px", color: "var(--gold)" }}>
+              GAME PAUSED
+            </h2>
+            <div style={{ display: "grid", gap: "10px" }}>
+              <button
+                type="button"
+                className="mc-btn"
+                onClick={() => {
+                  playBlockClick();
+                  setPaused(false);
+                }}
+              >
+                Resume Game
+              </button>
+              <button type="button" className="mc-btn secondary" onClick={handleReturnToSpawn}>
+                Return to Spawn Village
+              </button>
+              <button
+                type="button"
+                className="mc-btn secondary"
+                onClick={() => {
+                  playBlockClick();
+                  setShowTutorial(true);
+                  setPaused(false);
+                }}
+              >
+                Show Controls Guide
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Portfolio Location Modal */}
+      <PortfolioModals
+        activeModal={activeModal}
+        onClose={handleCloseModal}
+        me={me}
+        projects={projects}
+        inventoryCategories={inventoryCategories}
+        quests={quests}
+      />
+    </div>
   );
 }

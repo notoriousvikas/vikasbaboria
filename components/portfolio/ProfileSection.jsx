@@ -1,157 +1,101 @@
 "use client";
 
 import React from "react";
-import { LotusFlower, NimbuMirchi, StarburstSaw } from "./TruckArtDecorations";
+import { MinecraftAvatar } from "./MinecraftDecorations";
+import { PixelIcon } from "./PixelIcons";
 
-export default function ProfileSection({ active, me, skills, stack }) {
+export default function ProfileSection({ active, me }) {
   return (
     <section className={active ? "on" : ""} id="profile">
-      <div style={{ maxWidth: "1200px", margin: "0 auto", paddingBottom: "40px" }}>
-        {/* Title Header */}
-        <div className="truck-section-header">
-          <div className="truck-title-wrap">
-            <LotusFlower size={38} className="section-title-lotus" />
-            <h2 className="truck-section-title">Profile</h2>
-            <LotusFlower size={38} className="section-title-lotus" />
+      <div className="mc-section-header">
+        <h2 className="mc-section-title">PLAYER PROFILE</h2>
+        <span className="mc-section-sub">RPG CHARACTER SHEET</span>
+      </div>
+
+      <div className="mc-rpg-grid">
+        {/* Left: Avatar & Core RPG Attributes */}
+        <div className="mc-rpg-panel">
+          <div style={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
+            <div style={{ background: "var(--panel-elevated)", border: "3px solid #000", padding: "10px" }}>
+              <MinecraftAvatar size={84} />
+            </div>
+            <div>
+              <span className="mc-pill">ALL INDIA PERMIT</span>
+              <h3 style={{ fontFamily: "var(--font-pixel)", fontSize: "16px", marginTop: "8px", color: "var(--gold)" }}>
+                {me.name}
+              </h3>
+              <p style={{ fontSize: "13px", color: "var(--muted)", marginTop: "4px" }}>
+                {me.hindiName} • {me.hindiRole}
+              </p>
+            </div>
           </div>
-          <div className="truck-section-subtitle">
-            ★ प्रोफाइल एवं तकनीकी कौशल — SPEED, CRAFT & DISCIPLINE ★
+
+          <div style={{ display: "grid", gap: "8px" }}>
+            <div className="mc-rpg-row">
+              <span className="mc-rpg-key">PLAYER</span>
+              <span>{me.name}</span>
+            </div>
+            <div className="mc-rpg-row">
+              <span className="mc-rpg-key">CLASS</span>
+              <span>{me.role}</span>
+            </div>
+            <div className="mc-rpg-row">
+              <span className="mc-rpg-key">SPECIALIZATION</span>
+              <span>{me.specialization}</span>
+            </div>
+            <div className="mc-rpg-row">
+              <span className="mc-rpg-key">CURRENT QUEST</span>
+              <span>{me.currentQuest}</span>
+            </div>
           </div>
         </div>
 
-        {/* Profile Layout with Matched Box Heights */}
-        <div className="truck-profile-layout">
-          {/* Left Box: Official All India Permit Board */}
-          <div className="truck-permit-board">
-            <div>
-              <div className="truck-permit-header">
-                <div className="truck-permit-tags">
-                  <span className="truck-permit-seal">ALL INDIA PERMIT</span>
-                  <span className="truck-permit-reg" style={{ fontSize: "11px", fontWeight: 800, marginLeft: "8px" }}>REG: DEV-2026</span>
-                </div>
-                <NimbuMirchi size={38} className="permit-charm" />
-              </div>
-
-              <p className="truck-bio-lead">{me.bio}</p>
-
-              {me.hindiBio && (
-                <div className="truck-hindi-bio">
-                  {me.hindiBio}
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Half of Left Box */}
-            <div>
-              {/* Stats Badges Grid with Equal Height Stat Boxes */}
-              <div className="truck-stats-grid">
-                {me.stats?.map((stat) => (
-                  <div key={stat.label} className="truck-stat-box">
-                    <div style={{ fontSize: "10px", fontWeight: 800, color: "var(--mut)", textTransform: "uppercase" }}>
-                      {stat.label}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "18px",
-                        color: "#b8140f",
-                        lineHeight: 1.1,
-                        margin: "2px 0",
-                      }}
-                    >
-                      {stat.value}
-                    </div>
-                    <div style={{ fontSize: "10px", color: "var(--mut)" }}>
-                      {stat.sub}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Stack Tags */}
-              <div style={{ marginTop: "12px" }}>
-                <div
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "13px",
-                    marginBottom: "6px",
-                    textTransform: "uppercase",
-                    color: "#111",
-                  }}
-                >
-                  ★ Armed Technologies:
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  {stack.map((item) => (
-                    <span
-                      key={item}
-                      style={{
-                        fontSize: "10px",
-                        fontWeight: 800,
-                        background: "#ffd200",
-                        color: "#000",
-                        padding: "3px 8px",
-                        borderRadius: "5px",
-                        border: "1.5px solid #000",
-                        boxShadow: "2px 2px 0 #000",
-                      }}
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Box: Truck Dashboard Speedometers Board (Equal Height Box) */}
-          <div className="truck-dashboard-board">
-            <div>
-              <div className="truck-permit-header">
-                <div className="truck-permit-tags">
-                  <span className="truck-permit-seal" style={{ borderColor: "#00a86b", color: "#00a86b" }}>
-                    SPEEDOMETER DASHBOARD
-                  </span>
-                  <span className="truck-permit-reg" style={{ fontSize: "11px", fontWeight: 800, marginLeft: "8px" }}>SPEED: 100 KM/H</span>
-                </div>
-                <LotusFlower size={34} className="permit-charm" />
-              </div>
-
-              <div
+        {/* Right: Bio, Interests & Factual Stats */}
+        <div className="mc-rpg-panel">
+          <div>
+            <span className="mc-pill" style={{ marginBottom: "10px" }}>
+              DEVELOPER LORE
+            </span>
+            <p style={{ fontSize: "15px", lineHeight: 1.65, marginTop: "8px" }}>{me.bio}</p>
+            {me.hindiBio && (
+              <p
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                  marginTop: "8px",
+                  marginTop: "12px",
+                  padding: "10px 12px",
+                  background: "var(--panel-elevated)",
+                  border: "2px solid #000",
+                  fontSize: "13.5px",
+                  lineHeight: 1.5,
+                  color: "var(--muted)",
                 }}
               >
-                {skills.map((skill) => (
-                  <div key={skill.n} className="truck-gauge-row">
-                    <div className="truck-gauge-info">
-                      <span>{skill.n}</span>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        {skill.badge && <span className="truck-gauge-badge">{skill.badge}</span>}
-                        <span style={{ fontFamily: "var(--font-display)", fontSize: "13px", color: "#d81e05" }}>
-                          {skill.v}%
-                        </span>
-                      </div>
-                    </div>
-                    <div className="truck-meter-track">
-                      <div className="truck-meter-fill" style={{ "--w": `${skill.v}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                {me.hindiBio}
+              </p>
+            )}
+          </div>
 
-            {/* Bottom Stamp Badge */}
-            <div className="truck-dashboard-footer">
-              <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--mut)" }}>
-                ✦ 100% LIGHTHOUSE COMPLIANT
-              </span>
-              <div className="dashboard-footer-badge">
-                <StarburstSaw text="0% JUNK" sub="VERIFIED" size={62} color="#00e5ff" edgeColor="#1040b8" />
-              </div>
+          <div>
+            <div style={{ fontFamily: "var(--font-pixel)", fontSize: "9px", color: "var(--gold)", marginBottom: "8px" }}>
+              DEVELOPMENT INTERESTS
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "8px" }}>
+              {me.interests?.map((interest) => (
+                <div
+                  key={interest}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "8px 10px",
+                    background: "var(--panel-elevated)",
+                    border: "2px solid #000",
+                    fontSize: "13px",
+                  }}
+                >
+                  <PixelIcon name="emerald" size={14} />
+                  <span>{interest}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

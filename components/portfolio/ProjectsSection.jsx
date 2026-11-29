@@ -1,224 +1,163 @@
 "use client";
 
-import React from "react";
-import { LotusFlower, StarburstSaw, SloganBadge, CuttingChai } from "./TruckArtDecorations";
+import React, { useState } from "react";
+import { MinecraftBlockIcon } from "./MinecraftDecorations";
+import { PixelIcon } from "./PixelIcons";
+import { playBlockClick, playChestOpen, playHoverBlip } from "@/lib/retro-audio";
 
 export default function ProjectsSection({ active, projects, github }) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+
+  const currentProject = projects[selectedIndex] || projects[0];
+  const gallery = currentProject.gallery && currentProject.gallery.length > 0 ? currentProject.gallery : [];
+  const activeImage = gallery[galleryIndex] || currentProject.img || null;
+
+  const selectBuild = (idx) => {
+    playChestOpen();
+    setSelectedIndex(idx);
+    setGalleryIndex(0);
+  };
+
   return (
     <section className={active ? "on" : ""} id="projects">
-      <div style={{ maxWidth: "1200px", margin: "0 auto", paddingBottom: "40px" }}>
-        {/* Title Header */}
-        <div className="truck-section-header">
-          <div className="truck-title-wrap">
-            <LotusFlower size={38} className="section-title-lotus" />
-            <h2 className="truck-section-title">Projects</h2>
-            <LotusFlower size={38} className="section-title-lotus" />
+      <div className="mc-section-header">
+        <div>
+          <h2 className="mc-section-title">MY BUILDS</h2>
+        </div>
+        <span className="mc-section-sub">SELECT A STRUCTURE TO INSPECT</span>
+      </div>
+
+      <div className="mc-builds-wrap">
+        {/* Featured Build Diorama */}
+        <div className="mc-build-diorama">
+          <div className={`mc-diorama-bar ${currentProject.blockType || ""}`}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <MinecraftBlockIcon type={currentProject.blockType} size={18} />
+              <span>BIOME: {currentProject.biome || "OVERWORLD"}</span>
+            </span>
+            <span className="mc-pill">{currentProject.status || "COMPLETED"}</span>
           </div>
-          <div className="truck-section-subtitle">
-            ★ प्रोजेक्ट्स एवं क्रिएशन्स — SUPERHIT PRODUCTIONS ★
+
+          <div className="mc-diorama-body">
+            <div className="mc-diorama-media">
+              {activeImage ? (
+                <img src={activeImage} alt={`${currentProject.title} screenshot`} />
+              ) : (
+                <div
+                  style={{
+                    aspectRatio: "16 / 10",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    background: "radial-gradient(circle at 50% 45%, #174a68 0%, #071722 72%)",
+                    color: "#fff",
+                  }}
+                >
+                  <span style={{ fontFamily: "var(--font-pixel)", color: "var(--gold)", fontSize: "9px" }}>
+                    YOUR CAMPUS, YOUR MARKETPLACE
+                  </span>
+                  <span style={{ fontFamily: "var(--font-pixel)", fontSize: "26px" }}>CAMPUX</span>
+                </div>
+              )}
+
+              {gallery.length > 1 && (
+                <div className="mc-gallery-thumbs">
+                  {gallery.map((src, idx) => (
+                    <button
+                      key={src}
+                      type="button"
+                      className={`mc-thumb-btn ${galleryIndex === idx ? "on" : ""}`}
+                      onClick={() => {
+                        playBlockClick();
+                        setGalleryIndex(idx);
+                      }}
+                      aria-label={`View screenshot ${idx + 1}`}
+                    >
+                      <img src={src} alt={`${currentProject.title} thumbnail ${idx + 1}`} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div>
+                <h3 style={{ fontFamily: "var(--font-pixel)", fontSize: "15px", lineHeight: 1.4, color: "var(--gold)" }}>
+                  {currentProject.title}
+                </h3>
+              </div>
+
+              <p style={{ fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
+                {currentProject.desc}
+              </p>
+
+              {currentProject.features && currentProject.features.length > 0 && (
+                <ul style={{ paddingLeft: "18px", display: "grid", gap: "6px", fontSize: "13.5px", lineHeight: 1.45 }}>
+                  {currentProject.features.map((feat) => (
+                    <li key={feat}>{feat}</li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mc-tags-wrap">
+                {currentProject.tags.map((tag) => (
+                  <span key={tag} className="mc-tag">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "4px" }}>
+                {currentProject.live && (
+                  <a className="mc-btn" href={currentProject.live} target="_blank" rel="noopener noreferrer">
+                    Live Demo
+                  </a>
+                )}
+                {currentProject.code && (
+                  <a className="mc-btn secondary" href={currentProject.code} target="_blank" rel="noopener noreferrer">
+                    GitHub Repo
+                  </a>
+                )}
+                <a className="mc-btn secondary" href={github} target="_blank" rel="noopener noreferrer">
+                  All Repos
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Project Cards Grid with Equal Heights */}
-        <div className="truck-projects-grid">
-          {projects.map((project, index) => (
-            <article key={project.title} className="truck-project-card">
-              {/* Top Banner Bar */}
-              <div className="truck-card-header-bar">
-                <span>✦ PERMIT NO. {index + 1}08</span>
-                <span style={{ color: "var(--gold)", fontWeight: 900 }}>
-                  {project.badge || "FEATURED"}
-                </span>
-              </div>
-
-              {/* Screenshot Frame */}
-              <div className="truck-shot">
-                {project.img ? (
-                  <img src={project.img} alt={`${project.title} screenshot`} />
-                ) : (
-                  <div
-                    role="img"
-                    aria-label={`${project.title} preview`}
-                    style={{
-                      height: "100%",
-                      minHeight: "180px",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "10px",
-                      background: "radial-gradient(circle at 50% 45%, #174a68 0%, #071722 72%)",
-                      color: "#fff",
-                      fontFamily: "var(--font-display)",
-                    }}
-                  >
-                    <span style={{ color: "var(--gold)", fontSize: "12px", letterSpacing: "0.16em" }}>
-                      YOUR CAMPUS, YOUR MARKETPLACE
-                    </span>
-                    <span style={{ fontSize: "clamp(30px, 5vw, 54px)", fontWeight: 900, letterSpacing: "0.08em" }}>
-                      CAMPUX
-                    </span>
-                  </div>
-                )}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "10px",
-                    right: "10px",
-                  }}
-                >
-                  <StarburstSaw text="HOT" sub="NEW" size={56} color="#ffd200" edgeColor="#e60000" />
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <div className="truck-card-body">
-                <div>
-                  {project.hindiTitle && (
-                    <div
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "13px",
-                        color: "#b8140f",
-                        marginBottom: "4px",
-                      }}
-                    >
-                      ★ {project.hindiTitle} ★
-                    </div>
-                  )}
-                  <h3 className="truck-card-title">{project.title}</h3>
-                  <p className="truck-card-desc">{project.desc}</p>
-                </div>
-
-                <div>
-                  {/* Tech Tags */}
-                  <div className="truck-tags-list">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="truck-tag-badge">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="truck-card-actions">
-                    <a
-                      className="truck-btn"
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Launch Live ↗
-                    </a>
-                    <a
-                      className="truck-btn outline"
-                      href={project.code}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Source Code
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-
-          {/* "More on GitHub" Card - Built with Exact Same Height & Structural Sizing */}
-          <article className="truck-project-card">
-            {/* Top Banner Bar */}
-            <div
-              className="truck-card-header-bar"
-              style={{ background: "#0a2d85" }}
-            >
-              <span>✦ PERMIT NO. GH-99</span>
-              <span style={{ color: "var(--gold)", fontWeight: 900 }}>
-                OPEN SOURCE
-              </span>
-            </div>
-
-            {/* Matching Graphic Banner Frame (Exact Same 16/10 Aspect Ratio) */}
-            <div
-              className="truck-shot"
-              style={{
-                background: "radial-gradient(circle at 50% 50%, #1642b8 0%, #0c2670 100%)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "8px",
-              }}
-            >
-              <LotusFlower size={52} className="floating-lotus" />
-              <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                <CuttingChai size={38} />
-                <span
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "14px",
-                    color: "var(--gold)",
-                    letterSpacing: "0.08em",
-                    textShadow: "1px 1px 0 #000",
-                  }}
-                >
-                  MORE REPOSITORIES
-                </span>
-              </div>
-              <div
-                style={{
-                  position: "absolute",
-                  top: "10px",
-                  right: "10px",
-                }}
+        {/* Build Selector Strip */}
+        <div className="mc-build-selector-grid" role="tablist" aria-label="Select project build">
+          {projects.map((project, idx) => {
+            const isSelected = idx === selectedIndex;
+            return (
+              <button
+                key={project.id || project.title}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`mc-build-slot-card ${isSelected ? "active" : ""}`}
+                onClick={() => selectBuild(idx)}
+                onMouseEnter={playHoverBlip}
               >
-                <StarburstSaw text="ALL" sub="CODE" size={56} color="#00e5ff" edgeColor="#0a2d85" />
-              </div>
-            </div>
-
-            {/* Matching Card Body */}
-            <div className="truck-card-body">
-              <div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "13px",
-                    color: "#b8140f",
-                    marginBottom: "4px",
-                  }}
-                >
-                  ★ ओपन सोर्स भंडार ★
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <MinecraftBlockIcon type={project.blockType} size={24} />
+                  <span className="mc-pill">{project.status || "COMPLETED"}</span>
                 </div>
-                <h3 className="truck-card-title">More Work on GitHub</h3>
-                <p className="truck-card-desc">
-                  Explore full repositories, micro-services, frontend experiments, custom API integrations,
-                  and work in progress. Constantly shipping clean code and open-source solutions.
-                </p>
-              </div>
-
-              <div>
-                {/* Tech Tags */}
-                <div className="truck-tags-list">
-                  <span className="truck-tag-badge">Open Source</span>
-                  <span className="truck-tag-badge">Git & GitHub</span>
-                  <span className="truck-tag-badge">REST APIs</span>
-                  <span className="truck-tag-badge">Full Stack</span>
+                <div>
+                  <div style={{ fontFamily: "var(--font-pixel)", fontSize: "11px", lineHeight: 1.35 }}>
+                    {project.title.split("—")[0].trim()}
+                  </div>
+                  <div style={{ fontSize: "12px", color: "var(--muted)", marginTop: "4px" }}>
+                    {project.biome}
+                  </div>
                 </div>
-
-                {/* Action Buttons */}
-                <div className="truck-card-actions">
-                  <a
-                    className="truck-btn"
-                    href={github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ width: "100%" }}
-                  >
-                    Open GitHub Profile ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

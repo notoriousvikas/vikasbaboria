@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { LotusFlower, CuttingChai, SloganBadge } from "./TruckArtDecorations";
+import { PixelIcon } from "./PixelIcons";
+import { playBlockClick, playPortalWhoosh } from "@/lib/retro-audio";
 
-export default function ContactSection({ active, email }) {
+export default function ContactSection({ active, email, me }) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -18,10 +19,16 @@ export default function ContactSection({ active, email }) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: values.get("n"), email: values.get("e"), message: values.get("m"), website: values.get("website") }),
+        body: JSON.stringify({
+          name: values.get("n"),
+          email: values.get("e"),
+          message: values.get("m"),
+          website: values.get("website"),
+        }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Message could not be sent.");
+      playPortalWhoosh();
       setSent(true);
       form.reset();
     } catch (submitError) {
@@ -33,147 +40,129 @@ export default function ContactSection({ active, email }) {
 
   return (
     <section className={active ? "on" : ""} id="contact">
-      <div style={{ maxWidth: "1000px", margin: "0 auto", paddingBottom: "40px" }}>
-        {/* Title Header */}
-        <div className="truck-section-header">
-          <div className="truck-title-wrap">
-            <LotusFlower size={38} className="section-title-lotus" />
-            <h2 className="truck-section-title">Contact</h2>
-            <LotusFlower size={38} className="section-title-lotus" />
-          </div>
-          <div className="truck-section-subtitle">
-            ★ बुकिंग ऑफिस एवं सीधा संपर्क — DIRECT LINE 24/7 ★
-          </div>
-        </div>
+      <div className="mc-section-header">
+        <h2 className="mc-section-title">NETHER PORTAL</h2>
+        <span className="mc-section-sub">DIRECT DISPATCH &amp; LINKS</span>
+      </div>
 
-        {/* Truck Contact Box */}
-        <div className="truck-contact-box">
-          <div className="truck-hotline-banner">
-            <div
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "13px",
-                letterSpacing: "0.1em",
-                color: "var(--mut)",
-                marginBottom: "6px",
-              }}
-            >
-              ✦ OFFICIAL INBOX & PROJECT DISPATCH ✦
+      <div className="mc-portal-layout">
+        {/* Left: Obsidian Portal Archway */}
+        <div className="mc-obsidian-arch">
+          <div className="mc-portal-swirl">
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+              <PixelIcon name="portal" size={20} />
+              <span style={{ fontFamily: "var(--font-pixel)", fontSize: "9px", color: "var(--sky-accent)" }}>
+                PORTAL DESTINATION
+              </span>
             </div>
-            <a className="truck-big-email" href={`mailto:${email}`}>
-              {email}
-            </a>
-            <div style={{ marginTop: "10px" }}>
-              <SloganBadge hindi="जल्दी मिलिए, चाय पीजिए" english="LET'S TALK OVER CHAI" theme="yellow" tilt={-1} />
-            </div>
-          </div>
-
-          {/* Equal Height Contact Grid */}
-          <div className="truck-contact-grid">
-            {/* Left Card: Info & Note (Equal Height) */}
-            <div className="truck-contact-card">
-              <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "2px dashed #000", paddingBottom: "8px", marginBottom: "12px" }}>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: "16px", color: "#d81e05" }}>
-                    MISSION DISPATCH
-                  </span>
-                  <span style={{ fontSize: "11px", fontWeight: 800 }}>READY TO SHIP</span>
-                </div>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "20px",
-                    color: "#111",
-                    marginBottom: "8px",
-                  }}
-                >
-                  Got a Mission or Project?
-                </h3>
-                <p
-                  style={{
-                    fontSize: "14px",
-                    lineHeight: "1.55",
-                    color: "var(--mut)",
-                    marginBottom: "16px",
-                  }}
-                >
-                  Whether you need a full-stack Next.js web application, robust Node & MongoDB API services,
-                  or a high-energy frontend with character and speed — let's build something unforgettable.
-                </p>
-              </div>
-
-              <div
+            <div>
+              <a
+                href={`mailto:${email}`}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  padding: "12px",
-                  background: "#fff9e6",
-                  border: "2px dashed #ff9900",
-                  borderRadius: "10px",
-                  marginTop: "auto",
+                  fontFamily: "var(--font-pixel)",
+                  fontSize: "clamp(11px, 1.8vw, 15px)",
+                  color: "var(--gold)",
+                  textDecoration: "underline",
+                  wordBreak: "break-word",
                 }}
               >
-                <CuttingChai size={44} />
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#92400e" }}>
-                  "चाय गरम, कोड मक्खन — Fast turnaround and zero downtime."
-                </div>
-              </div>
-            </div>
-
-            {/* Right Card: Form (Equal Height) */}
-            <div className="truck-contact-card">
-              {sent ? (
-                <div
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "#ecfdf5",
-                    border: "2px solid #059669",
-                    padding: "20px",
-                    borderRadius: "10px",
-                    textAlign: "center",
-                  }}
-                >
-                  <LotusFlower size={48} />
-                  <h4 style={{ fontFamily: "var(--font-display)", fontSize: "18px", color: "#065f46", marginTop: "10px" }}>
-                    संदेश रवाना! / MESSAGE DISPATCHED!
-                  </h4>
-                  <p style={{ fontSize: "13px", color: "#047857", marginTop: "6px" }}>
-                    Your message has been delivered. Looking forward to connecting!
-                  </p>
-                </div>
-              ) : (
-                <form
-                  className="truck-contact-form"
-                  style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" }}
-                  onSubmit={submitContact}
-                >
-                  <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="contact-honeypot" />
-                  <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                    <input className="truck-input" name="n" placeholder="Your Name / आपका नाम" required />
-                    <input className="truck-input" name="e" type="email" placeholder="Your Email / ईमेल पता" required />
-                    <textarea
-                      className="truck-textarea"
-                      name="m"
-                      rows={3}
-                      minLength={5}
-                      maxLength={5000}
-                      placeholder="Tell me about your project, idea, or role..."
-                      required
-                    />
-                  </div>
-                  {error && <p role="alert" className="contact-error">{error}</p>}
-                  <button className="truck-btn" type="submit" disabled={sending} style={{ width: "100%", padding: "12px", marginTop: "12px" }}>
-                    {sending ? "Dispatching…" : "✦ Dispatch Message / संदेश भेजें ✦"}
-                  </button>
-                </form>
-              )}
+                {email}
+              </a>
             </div>
           </div>
+
+          <p style={{ fontSize: "14px", lineHeight: 1.6, color: "var(--cream)" }}>
+            Whether you need a full-stack Next.js web application, Node.js &amp; MongoDB API architecture,
+            or a distinctive interactive product — send a message through the portal.
+          </p>
+
+          {me && (
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <a className="mc-btn" href={me.github} target="_blank" rel="noopener noreferrer" style={{ flex: 1 }}>
+                GitHub
+              </a>
+              <a className="mc-btn secondary" href={me.linkedin} target="_blank" rel="noopener noreferrer" style={{ flex: 1 }}>
+                LinkedIn
+              </a>
+              <a className="mc-btn secondary" href={me.x} target="_blank" rel="noopener noreferrer" style={{ flex: 1 }}>
+                X
+              </a>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Contact Form */}
+        <div className="mc-dispatch-console">
+          {sent ? (
+            <div
+              style={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "var(--panel-elevated)",
+                border: "2px solid var(--grass)",
+                padding: "24px",
+                textAlign: "center",
+                gap: "12px",
+              }}
+            >
+              <PixelIcon name="trophy" size={32} />
+              <h3 style={{ fontFamily: "var(--font-pixel)", fontSize: "13px", color: "var(--gold)" }}>
+                MESSAGE DISPATCHED
+              </h3>
+              <p style={{ fontSize: "14px", color: "var(--muted)" }}>
+                Your message crossed the portal safely. Looking forward to connecting.
+              </p>
+              <button
+                type="button"
+                className="mc-btn secondary"
+                onClick={() => {
+                  playBlockClick();
+                  setSent(false);
+                }}
+              >
+                Send Another Message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={submitContact} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span className="mc-pill">DISPATCH CONSOLE</span>
+                <span style={{ fontFamily: "var(--font-pixel)", fontSize: "8px", color: "var(--muted)" }}>
+                  PORTAL ONLINE
+                </span>
+              </div>
+
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="contact-honeypot" />
+              <input className="mc-input" name="n" placeholder="Your Name" required />
+              <input className="mc-input" name="e" type="email" placeholder="Your Email" required />
+              <textarea
+                className="mc-textarea"
+                name="m"
+                rows={5}
+                minLength={5}
+                maxLength={5000}
+                placeholder="Tell me about your project, idea, or role..."
+                required
+              />
+              {error && (
+                <p role="alert" className="contact-error">
+                  {error}
+                </p>
+              )}
+              <button
+                className="mc-btn"
+                type="submit"
+                disabled={sending}
+                style={{ width: "100%", padding: "12px" }}
+                onClick={playBlockClick}
+              >
+                {sending ? "Sending Message..." : "Send Through Portal"}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </section>

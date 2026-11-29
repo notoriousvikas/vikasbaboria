@@ -1,114 +1,146 @@
 "use client";
 
 import React from "react";
-import { LotusFlower } from "./TruckArtDecorations";
+import { PixelIcon } from "./PixelIcons";
+import { playBlockClick, playHoverBlip } from "@/lib/retro-audio";
 
-export default function Header({ current, sections, onNavigate, dark, onToggleTheme, me }) {
-  const sectionHindi = {
-    home: "होम",
-    projects: "प्रोजेक्ट्स",
-    profile: "प्रोफाइल",
-    contact: "संपर्क",
-  };
+const SECTION_META = {
+  home: { label: "SPAWN", icon: "grass" },
+  projects: { label: "BUILDS", icon: "pickaxe" },
+  profile: { label: "PLAYER", icon: "player" },
+  inventory: { label: "INVENTORY", icon: "chest" },
+  quests: { label: "QUESTS", icon: "scroll" },
+  contact: { label: "PORTAL", icon: "portal" },
+};
 
-  const sectionIcons = {
-    home: "🪷",
-    projects: "🚀",
-    profile: "★",
-    contact: "✉",
-  };
-
+export default function Header({
+  current,
+  sections,
+  onNavigate,
+  light,
+  onToggleTheme,
+  sfxOn,
+  onToggleSfx,
+  me,
+}) {
   return (
     <>
-      <header className="truck-header">
-        <div className="truck-header-inner">
-          {/* Brand / Logo */}
-          <button className="truck-logo-btn" onClick={() => onNavigate("home")} aria-label="Go to Home">
-            <LotusFlower size={22} />
-            <div className="truck-brand-text">
-              <span className="truck-brand-name">{me.name}</span>
-              <span className="truck-brand-role">{me.role}</span>
+      <header className="mc-hud-header">
+        <div className="mc-hud-inner">
+          {/* Player Identity */}
+          <button
+            className="mc-logo-btn"
+            onClick={() => {
+              playBlockClick();
+              onNavigate("home");
+            }}
+            onMouseEnter={playHoverBlip}
+            aria-label="Go to Spawn Home"
+          >
+            <PixelIcon name="grass" size={24} />
+            <div>
+              <span className="mc-brand-name">{me.name}</span>
+              <span className="mc-brand-role">{me.role}</span>
             </div>
           </button>
 
-          {/* Desktop & Tablet Navigation */}
-          <nav className="truck-nav truck-nav-desktop" aria-label="Main Navigation">
-            {sections.map((section) => (
-              <button
-                key={section}
-                className={current === section ? "on" : ""}
-                onClick={() => onNavigate(section)}
-              >
-                <span>{sectionHindi[section] || "★"}</span>
-                <span className="nav-text">{section}</span>
-              </button>
-            ))}
+          {/* 6-Slot Game HUD Navigation */}
+          <nav className="mc-hotbar-nav" aria-label="Game HUD Navigation">
+            {sections.map((section) => {
+              const meta = SECTION_META[section] || { label: section, icon: "grass" };
+              return (
+                <button
+                  key={section}
+                  className={`mc-hotbar-slot ${current === section ? "on" : ""}`}
+                  onClick={() => {
+                    playBlockClick();
+                    onNavigate(section);
+                  }}
+                  onMouseEnter={playHoverBlip}
+                  aria-current={current === section ? "page" : undefined}
+                >
+                  <PixelIcon name={meta.icon} size={14} />
+                  <span>{meta.label}</span>
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Social links & Theme Switcher */}
-          <div className="header-actions">
-            <div className="soc" style={{ display: "flex", gap: "5px" }}>
+          {/* Socials, SFX & Day/Night Toggle */}
+          <div className="mc-hud-actions">
+            <div className="mc-soc-group" style={{ display: "flex", gap: "4px" }}>
               <a
-                className="soc-pill"
+                className="mc-hud-pill"
                 href={me.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="GitHub Profile"
+                title="GitHub"
               >
                 GH
               </a>
               <a
-                className="soc-pill"
+                className="mc-hud-pill"
                 href={me.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="LinkedIn Profile"
+                title="LinkedIn"
               >
                 IN
               </a>
               <a
-                className="soc-pill"
+                className="mc-hud-pill"
                 href={me.x}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="X / Twitter"
+                title="X"
               >
                 X
               </a>
             </div>
 
-            {/* Theme Toggle */}
             <button
-              className="theme-toggle-btn"
-              onClick={onToggleTheme}
-              aria-label="Toggle Color Theme"
-              title={dark ? "Switch to Rang Mahal (Day Pop)" : "Switch to Neon Dhaba (Night Kitsch)"}
+              className={`mc-hud-pill ${sfxOn ? "active-sfx" : ""}`}
+              onClick={onToggleSfx}
+              aria-label="Toggle 8-bit Sound Effects"
+              title={sfxOn ? "Mute 8-bit SFX" : "Enable 8-bit SFX"}
             >
-              <span>{dark ? "🌙" : "☀️"}</span>
-              <span className="theme-toggle-text" style={{ fontSize: "10px" }}>
-                {dark ? "NEON" : "RANG"}
-              </span>
+              <PixelIcon name={sfxOn ? "soundOn" : "soundOff"} size={14} />
+              <span>{sfxOn ? "ON" : "SFX"}</span>
+            </button>
+
+            <button
+              className="mc-hud-pill"
+              onClick={() => {
+                playBlockClick();
+                onToggleTheme();
+              }}
+              aria-label="Toggle Day or Night Atmosphere"
+              title={light ? "Switch to Night Sky" : "Switch to Day Sky"}
+            >
+              <PixelIcon name={light ? "sun" : "moon"} size={14} />
+              <span>{light ? "DAY" : "NIGHT"}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Dock (Visible on screens < 680px) */}
-      <nav className="truck-mobile-dock" aria-label="Mobile Bottom Navigation">
+      {/* Mobile Bottom 6-Slot Dock */}
+      <nav className="mc-mobile-dock" aria-label="Mobile Navigation">
         {sections.map((section) => {
+          const meta = SECTION_META[section] || { label: section, icon: "grass" };
           const isActive = current === section;
           return (
             <button
               key={section}
-              className={`mobile-dock-btn ${isActive ? "on" : ""}`}
-              onClick={() => onNavigate(section)}
+              className={`mc-dock-btn ${isActive ? "on" : ""}`}
+              onClick={() => {
+                playBlockClick();
+                onNavigate(section);
+              }}
               aria-current={isActive ? "page" : undefined}
             >
-              <span className="dock-icon">{sectionIcons[section] || "✦"}</span>
-              <div className="dock-labels">
-                <span className="dock-hindi">{sectionHindi[section]}</span>
-                <span className="dock-en">{section}</span>
-              </div>
+              <PixelIcon name={meta.icon} size={16} />
+              <span>{meta.label}</span>
             </button>
           );
         })}
